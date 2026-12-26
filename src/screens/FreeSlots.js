@@ -1,0 +1,172 @@
+import { useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
+import { CATCOL, CATS, money, useTheme } from '../lib/theme';
+import { freeSlots, fmtDay, fmtTime } from '../lib/slots';
+import { rating } from '../lib/useData';
+import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
+
+const CITIES = ['Frisco', 'McKinney', 'Plano'];
+const REGION = { latitude: 33.105, longitude: -96.74, latitudeDelta: 0.24, longitudeDelta: 0.24 };
+
+export default function FreeSlots({ data, onBook }) {
+  const t = useTheme();
+  const { salons, busy, openings, loading, error, refresh } = data;
+  const [day, setDay] = useState(0);
+  const [cat, setCat] = useState('all');
+  const [city, setCity] = useState('all');
+  const [sel, setSel] = useState(null);
+  const scroll = useRef(null);
+  const cardY = useRef({});
+  const listY = useRef(0);
+
+  const visible = useMemo(
+    () => salons.filter((s) => (cat === 'all' || s.category === cat) && (city === 'all' || s.city === city)),
+    [salons, cat, city],
+  );
+  const slotsBySalon = useMemo(
+    () => Object.fromEntries(visible.map((s) => [s.id, freeSlots(s, day, busy)])),
+    [visible, day, busy],
+  );
+  const freed = useMemo(() => {
+    const ids = new Set(visible.map((s) => s.id));
+    return openings.filter((o) => ids.has(o.salon_id)).slice(0, 12);
+  }, [openings, visible]);
+  const isFreed = (sid, start) => openings.some((o) => o.salon_id === sid && new Date(o.starts_at).getTime() === start.getTime());
+  const total = Object.values(slotsBySalon).reduce((a, x) => a + x.length, 0);
+  const byId = Object.fromEntries(salons.map((s) => [s.id, s]));
+
+  function focus(id) {
+    setSel(id);
+    const y = cardY.current[id];
+    if (y != null) scroll.current?.scrollTo({ y: listY.current + y - 12, animated: true });
+  }
+
+  if (loading) return <View style={[st.center, { backgroundColor: t.bg }]}><ActivityIndicator color={t.brand} /></View>;
+
+  return (
+    <ScrollView
+      ref={scroll}
+      style={{ backgroundColor: t.bg }}
+      contentContainerStyle={{ paddingBottom: 40 }}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={t.brand} />}
+    >
+      <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 4 }}>
+        <H1>Free times</H1>
+        <Muted>{total} open {day ? 'tomorrow' : 'today'} · pull down to refresh</Muted>
+      </View>
+      {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
+
+      <View style={{ gap: 10, marginTop: 14 }}>
+        <ChipRow>
+          <Chip label="Today" on={day === 0} onPress={() => setDay(0)} />
+          <Chip label="Tomorrow" on={day === 1} onPress={() => setDay(1)} />
+          <View style={{ width: 8 }} />
+          {[['all', 'All cities'], ...CITIES.map((c) => [c, c])].map(([k, l]) => <Chip key={k} label={l} on={city === k} onPress={() => setCity(k)} />)}
+        </ChipRow>
+        <ChipRow>
+          {CATS.map(([k, l]) => <Chip key={k} label={l} on={cat === k} onPress={() => setCat(k)} />)}
+        </ChipRow>
+      </View>
+
+      <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 2 }}>
+        <H2>Just freed up</H2>
+        <Muted>Cancellations and last-minute openings. First come, first served.</Muted>
+      </View>
+      {freed.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20, paddingTop: 12 }}>
+          {freed.map((o) => {
+            const s = byId[o.salon_id];
+            if (!s) return null;
+            const label = o.kind === 'opening' ? 'Last-minute opening' : 'Just freed up';
+            return (
+              <Pressable key={o.id} onPress={() => onBook(s, new Date(o.starts_at), o)} style={({ pressed }) => [st.freed, { backgroundColor: t.brand, opacity: pressed ? 0.85 : 1 }]}>
+                <View style={st.badge}><Text style={st.badgeText}>{label}{o.discount_pct ? ` · ${o.discount_pct}% off` : ''}</Text></View>
+                <Text style={st.freedTime}>{fmtTime(o.starts_at, s.timezone)}</Text>
+                <Text style={st.freedLine} numberOfLines={1}>{fmtDay(o.starts_at, s.timezone)} · {s.name}</Text>
+                <Text style={[st.freedLine, { opacity: 0.8, fontSize: 14 }]}>{s.city}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : (
+        <Card style={{ marginHorizontal: 20, marginTop: 12 }}>
+          <Muted>Nothing freed up right now. When someone cancels or a salon posts an opening, it shows here instantly.</Muted>
+        </Card>
+      )}
+
+      <View style={[st.mapWrap, { borderColor: t.line }]}>
+        <MapView style={StyleSheet.absoluteFill} initialRegion={REGION} showsPointsOfInterest={false}>
+          {visible.map((s) => {
+            const n = slotsBySalon[s.id].length;
+            return (
+              <Marker key={s.id} coordinate={{ latitude: s.lat, longitude: s.lng }} onPress={() => focus(s.id)} tracksViewChanges={false}>
+                <View style={[st.pin, { backgroundColor: n ? CATCOL[s.category] : '#9A8E8A', transform: [{ scale: sel === s.id ? 1.25 : 1 }] }]}>
+                  <Text style={st.pinText}>{n}</Text>
+                </View>
+              </Marker>
+            );
+          })}
+        </MapView>
+      </View>
+
+      <View style={{ paddingHorizontal: 20, gap: 12 }} onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }}>
+        {visible.map((s) => {
+          const slots = slotsBySalon[s.id];
+          const r = rating(s);
+          return (
+            <View key={s.id} onLayout={(e) => { cardY.current[s.id] = e.nativeEvent.layout.y; }}>
+              <Card style={sel === s.id ? { borderColor: t.brand, borderWidth: 2 } : null}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: t.text, fontSize: 18, fontWeight: '700' }}>{s.name}</Text>
+                    <Text style={{ color: t.muted, fontSize: 14, marginTop: 2 }}>
+                      <Text style={{ color: CATCOL[s.category] }}>● </Text>
+                      {CATS.find((c) => c[0] === s.category)[1]} · {s.city}
+                    </Text>
+                  </View>
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={{ color: t.text, fontSize: 15 }}>{r ? <><Text style={{ color: '#D9A520' }}>★ </Text><Text style={{ fontWeight: '700' }}>{r.avg}</Text> ({r.n})</> : <Text style={{ color: t.muted }}>New</Text>}</Text>
+                    {s.services[0] && <Text style={{ color: t.muted, fontSize: 14 }}>from <Text style={{ color: t.brand, fontWeight: '700' }}>{money(s.services[0].price_cents)}</Text></Text>}
+                  </View>
+                </View>
+                {slots.length ? (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+                    {slots.slice(0, 7).map((x) => {
+                      const fr = isFreed(s.id, x);
+                      return (
+                        <Pressable key={x.getTime()} onPress={() => onBook(s, x)} style={({ pressed }) => [st.time, { borderColor: fr ? t.pink : t.line, backgroundColor: fr ? t.pink : t.bg, opacity: pressed ? 0.7 : 1 }]}>
+                          <Text style={{ color: fr ? t.pinkText : t.text, fontWeight: fr ? '700' : '500', fontSize: 15 }}>{fmtTime(x, s.timezone)}</Text>
+                        </Pressable>
+                      );
+                    })}
+                    {slots.length > 7 && (
+                      <Pressable onPress={() => onBook(s, null)} style={[st.time, { borderColor: t.line }]}>
+                        <Text style={{ color: t.muted, fontSize: 15 }}>+{slots.length - 7} more</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                ) : (
+                  <Muted style={{ marginTop: 10 }}>No free times {day ? 'tomorrow' : 'today'}.</Muted>
+                )}
+              </Card>
+            </View>
+          );
+        })}
+      </View>
+    </ScrollView>
+  );
+}
+
+const st = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  freed: { width: 210, borderRadius: 18, padding: 14, gap: 3 },
+  badge: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, marginBottom: 4 },
+  badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  freedTime: { color: '#fff', fontSize: 28, fontWeight: '700' },
+  freedLine: { color: '#fff', fontSize: 15 },
+  mapWrap: { height: 260, margin: 20, borderRadius: 18, overflow: 'hidden', borderWidth: 1 },
+  pin: { minWidth: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#fff', paddingHorizontal: 6 },
+  pinText: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  time: { height: 40, paddingHorizontal: 13, borderRadius: 12, borderWidth: 1, justifyContent: 'center' },
+});

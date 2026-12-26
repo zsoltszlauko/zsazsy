@@ -1,0 +1,112 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { supabase } from '../lib/supabase';
+import { fits, fmtDay, fmtTime, freeSlots } from '../lib/slots';
+import { money, useTheme } from '../lib/theme';
+import { Button, Muted } from './ui';
+
+// Booking in two taps: choose a service (and a time, if none was chosen), then confirm.
+export default function BookSheet({ salon, start, opening, busy, userId, onClose, onBooked }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const [time, setTime] = useState(start);
+  const [svc, setSvc] = useState(null);
+  const [state, setState] = useState('pick'); // pick | saving | done
+  const [err, setErr] = useState(null);
+
+  useEffect(() => { setTime(start); setSvc(null); setState('pick'); setErr(null); }, [salon, start]);
+
+  const times = useMemo(() => (salon && !start ? [0, 1].flatMap((d) => freeSlots(salon, d, busy)) : []), [salon, start, busy]);
+  if (!salon) return null;
+  const tz = salon.timezone;
+  const discount = opening?.discount_pct || 0;
+  const price = (cents) => Math.round(cents * (100 - discount) / 100);
+
+  async function book() {
+    setState('saving'); setErr(null);
+    const { error } = await supabase.from('bookings').insert({
+      salon_id: salon.id, service_id: svc.id, client_id: userId,
+      starts_at: time.toISOString(), ends_at: time.toISOString(), price_cents: 0,
+      from_freed: !!opening,
+    });
+    if (error) { setState('pick'); setErr(error.message); return; }
+    setState('done');
+    onBooked?.();
+  }
+
+  return (
+    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', padding: 20, paddingBottom: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: t.muted, fontSize: 15 }}>{salon.name} · {salon.city}</Text>
+            <Text style={{ color: t.text, fontSize: 28, fontWeight: '700', marginTop: 2 }}>
+              {time ? `${fmtDay(time, tz)}, ${fmtTime(time, tz)}` : 'Pick a time'}
+            </Text>
+            {opening && <Text style={{ color: t.brand, fontWeight: '700', marginTop: 4 }}>{opening.kind === 'opening' ? 'Last-minute opening' : 'Just freed up'}{discount ? ` · ${discount}% off` : ''}</Text>}
+          </View>
+          <Pressable onPress={onClose} accessibilityLabel="Close" hitSlop={12} style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: t.line, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: t.text, fontSize: 18 }}>✕</Text>
+          </Pressable>
+        </View>
+
+        {state === 'done' ? (
+          <View style={{ padding: 24, gap: 14, flex: 1, justifyContent: 'center' }}>
+            <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 44, color: t.gold, fontWeight: '700', textAlign: 'center' }}>It’s a date, dahling.</Text>
+            <Muted style={{ textAlign: 'center', fontSize: 16 }}>{svc.name} at {salon.name}, {fmtDay(time, tz)} at {fmtTime(time, tz)}. You’ll find it under My bookings.</Muted>
+            <Button label="Done" onPress={onClose} />
+          </View>
+        ) : (
+          <>
+            <ScrollView contentContainerStyle={{ padding: 20, gap: 10 }}>
+              {!time && (
+                <>
+                  <Text style={{ color: t.muted, fontSize: 14 }}>1 · Pick a time</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                    {times.map((x) => (
+                      <Pressable key={x.getTime()} onPress={() => setTime(x)} style={{ height: 40, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line, justifyContent: 'center', backgroundColor: t.card }}>
+                        <Text style={{ color: t.text, fontSize: 14 }}>{fmtDay(x, tz) === 'Today' ? '' : 'Tmrw '}{fmtTime(x, tz)}</Text>
+                      </Pressable>
+                    ))}
+                    {!times.length && <Muted>No free times today or tomorrow.</Muted>}
+                  </View>
+                </>
+              )}
+              {time && (
+                <>
+                  <Text style={{ color: t.muted, fontSize: 14 }}>Pick a service</Text>
+                  {salon.services.map((v) => {
+                    const ok = fits(salon, time, v.duration_min, busy);
+                    const on = svc?.id === v.id;
+                    return (
+                      <Pressable key={v.id} disabled={!ok} onPress={() => setSvc(v)}
+                        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderRadius: 16, borderWidth: on ? 2 : 1, borderColor: on ? t.brand : t.line, backgroundColor: t.card, opacity: ok ? 1 : 0.45 }}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>{v.name}</Text>
+                          <Text style={{ color: t.muted, fontSize: 14 }}>{v.duration_min} min{ok ? '' : ' · doesn’t fit this time'}</Text>
+                        </View>
+                        <View style={{ alignItems: 'flex-end' }}>
+                          <Text style={{ color: t.brand, fontSize: 17, fontWeight: '700' }}>{money(price(v.price_cents))}</Text>
+                          {discount > 0 && <Text style={{ color: t.muted, fontSize: 13, textDecorationLine: 'line-through' }}>{money(v.price_cents)}</Text>}
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                  {!start && <Pressable onPress={() => { setTime(null); setSvc(null); }}><Text style={{ color: t.brand, marginTop: 6 }}>Choose another time</Text></Pressable>}
+                </>
+              )}
+            </ScrollView>
+            <View style={{ padding: 20, paddingBottom: 20 + insets.bottom, gap: 10, borderTopWidth: 1, borderColor: t.line }}>
+              {err && <Text style={{ color: t.brand, fontSize: 15 }}>{err}</Text>}
+              <Muted style={{ textAlign: 'center' }}>Pay at the salon. Free cancellation from My bookings.</Muted>
+              <Button
+                label={state === 'saving' ? 'Booking…' : svc ? `Book ${svc.name} · ${money(price(svc.price_cents))}` : 'Choose a service'}
+                onPress={book} disabled={!svc || !time || state === 'saving'} />
+            </View>
+          </>
+        )}
+      </View>
+    </Modal>
+  );
+}
