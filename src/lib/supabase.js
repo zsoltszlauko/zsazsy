@@ -1,6 +1,8 @@
-import 'react-native-url-polyfill/auto';
+import { setupURLPolyfill } from 'react-native-url-polyfill';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+
+setupURLPolyfill();
 
 // Public project address and publishable key. These are safe to ship inside the app:
 // the database's own security rules decide what each person can see and change.
