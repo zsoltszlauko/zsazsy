@@ -107,7 +107,8 @@ create table public.openings (
   ends_at     timestamptz not null,
   kind        text not null check (kind in ('cancellation','opening')),
   discount_pct int not null default 0 check (discount_pct between 0 and 50),
-  created_at  timestamptz not null default now()
+  created_at  timestamptz not null default now(),
+  constraint openings_window_valid check (ends_at > starts_at)
 );
 create index on public.openings (starts_at);
 
@@ -188,7 +189,7 @@ create trigger bookings_check before insert or update on public.bookings
 create function public.sync_openings() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
-  d int;
+  o openings%rowtype;
 begin
   if tg_op = 'UPDATE' and old.status = 'booked' and new.status = 'cancelled' then
     new.cancelled_at := now();
@@ -197,17 +198,24 @@ begin
       values (new.salon_id, new.starts_at, new.ends_at, 'cancellation');
     end if;
   elsif tg_op = 'INSERT' then
-    -- Booking a freed-up slot takes it off the feed and applies the salon's discount, if any.
-    with gone as (
-      delete from openings where id = (
-        select id from openings
-        where salon_id = new.salon_id and starts_at = new.starts_at
-        order by created_at limit 1)
-      returning discount_pct)
-    select coalesce(max(discount_pct), -1) into d from gone;
-    new.from_freed := d >= 0;
-    if d >= 0 then
-      new.price_cents := round(new.price_cents * (100 - d) / 100.0);
+    -- Openings are free windows (from-to). A booking inside one takes its part;
+    -- whatever is left before and after stays on offer, with the same discount.
+    select * into o from openings
+      where salon_id = new.salon_id and starts_at <= new.starts_at and ends_at >= new.ends_at
+      order by discount_pct desc, created_at limit 1
+      for update;
+    new.from_freed := found;
+    if found then
+      new.price_cents := round(new.price_cents * (100 - o.discount_pct) / 100.0);
+      delete from openings where id = o.id;
+      if new.starts_at - o.starts_at >= interval '15 minutes' then
+        insert into openings (salon_id, starts_at, ends_at, kind, discount_pct)
+        values (o.salon_id, o.starts_at, new.starts_at, o.kind, o.discount_pct);
+      end if;
+      if o.ends_at - new.ends_at >= interval '15 minutes' then
+        insert into openings (salon_id, starts_at, ends_at, kind, discount_pct)
+        values (o.salon_id, new.ends_at, o.ends_at, o.kind, o.discount_pct);
+      end if;
     end if;
   end if;
   return new;

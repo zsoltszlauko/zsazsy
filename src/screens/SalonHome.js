@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
-import { fmtTime, localDay, zonedTime } from '../lib/slots';
+import { fmtRange, fmtTime, localDay, zonedTime } from '../lib/slots';
 import { CATS, money, useTheme } from '../lib/theme';
 import { DAYS } from '../lib/templates';
 import { Button, Card, Chip, ChipRow, H1, H2, Muted, notify } from '../components/ui';
@@ -68,6 +68,7 @@ function DayView({ salon }) {
   const [day, setDay] = useState(0);
   const [bookings, setBookings] = useState([]);
   const [openings, setOpenings] = useState([]);
+  const [postFrom, setPostFrom] = useState(null); // minutes after midnight, or null when the sheet is closed
   const tz = salon.timezone;
   const d = localDay(day, tz);
   const hours = salon.salon_hours.find((h) => h.weekday === d.wd);
@@ -102,19 +103,21 @@ function DayView({ salon }) {
       const starting = bookings.filter((b) => new Date(b.starts_at).getTime() === start.getTime());
       const busy = bookings.filter((b) => new Date(b.starts_at) < end && new Date(b.ends_at) > start).length;
       const fitsShortest = m + minDur <= toMin(hours.closes);
-      const opening = openings.find((o) => new Date(o.starts_at).getTime() === start.getTime());
-      out.push({ start, starting, free: Math.max(0, salon.chairs - busy), fitsShortest, opening, past: start.getTime() < Date.now() + 15 * 60000 });
+      const opening = openings.find((o) => new Date(o.starts_at) <= start && new Date(o.ends_at) > start);
+      out.push({ m, start, starting, free: Math.max(0, salon.chairs - busy), fitsShortest, opening, past: start.getTime() < Date.now() + 15 * 60000 });
     }
     return out;
   }, [hours, bookings, openings, d.y, d.m, d.d, tz, minDur, salon.chairs]);
 
-  async function post(start, discount) {
+  async function post(fromMin, toMin, discount) {
+    const a = zonedTime(d.y, d.m, d.d, Math.floor(fromMin / 60), fromMin % 60, tz);
+    const b = zonedTime(d.y, d.m, d.d, Math.floor(toMin / 60), toMin % 60, tz);
     const { error } = await supabase.from('openings').insert({
-      salon_id: salon.id, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + minDur * 60000).toISOString(),
-      kind: 'opening', discount_pct: discount,
+      salon_id: salon.id, starts_at: a.toISOString(), ends_at: b.toISOString(), kind: 'opening', discount_pct: discount,
     });
-    if (error) notify('Couldn’t post', error.message);
+    if (error) { notify('Couldn’t post', error.message); return false; }
     load();
+    return true;
   }
   async function remove(o) {
     const { error } = await supabase.from('openings').delete().eq('id', o.id);
@@ -137,6 +140,26 @@ function DayView({ salon }) {
         <Stat label="From freed slots" value={String(freedCount)} />
       </View>
       {!hours && <Card><Muted>Closed {day ? 'tomorrow' : 'today'}. Change your hours in the Hours tab.</Muted></Card>}
+      {hours && (
+        <Button label="＋ Post free time" onPress={() => {
+          const now = localNowMin(tz, day);
+          const first = Math.max(toMin(hours.opens), Math.ceil((now + 15) / 15) * 15);
+          setPostFrom(Math.min(first, toMin(hours.closes) - 15));
+        }} />
+      )}
+      {openings.length > 0 && (
+        <Card style={{ gap: 8 }}>
+          <Text style={{ color: t.text, fontWeight: '700' }}>Offered to clients {day ? 'tomorrow' : 'today'}</Text>
+          {openings.slice().sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)).map((o) => (
+            <View key={o.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.pink, borderRadius: 12, padding: 10 }}>
+              <Text style={{ flex: 1, color: t.pinkText, fontWeight: '700' }}>
+                {fmtRange(o.starts_at, o.ends_at, tz)}{o.discount_pct ? ` · ${o.discount_pct}% off` : ''}{o.kind === 'cancellation' ? ' · from a cancellation' : ''}
+              </Text>
+              <Pressable onPress={() => remove(o)} hitSlop={8}><Text style={{ color: t.pinkText, textDecorationLine: 'underline' }}>Remove</Text></Pressable>
+            </View>
+          ))}
+        </Card>
+      )}
       {rows.map((r) => (
         <View key={r.start.getTime()} style={{ flexDirection: 'row', gap: 12, opacity: r.past ? 0.45 : 1 }}>
           <Text style={{ width: 70, color: t.muted, fontSize: 14, paddingTop: 12 }}>{fmtTime(r.start, tz)}</Text>
@@ -148,22 +171,12 @@ function DayView({ salon }) {
               </View>
             ))}
             {r.opening ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.pink, borderRadius: 12, padding: 10 }}>
-                <Text style={{ flex: 1, color: t.pinkText, fontWeight: '700' }}>
-                  {r.opening.kind === 'cancellation' ? 'Freed up by a cancellation' : 'Posted to clients'}{r.opening.discount_pct ? ` · ${r.opening.discount_pct}% off` : ''}
-                </Text>
-                {r.opening.kind === 'opening' && !r.past && (
-                  <Pressable onPress={() => remove(r.opening)} hitSlop={8}><Text style={{ color: t.pinkText, textDecorationLine: 'underline' }}>Remove</Text></Pressable>
-                )}
-              </View>
+              <Text style={{ color: t.brand, fontSize: 13, fontWeight: '600' }}>Offered to clients{r.opening.discount_pct ? ` · ${r.opening.discount_pct}% off` : ''}</Text>
             ) : r.free > 0 && r.fitsShortest && !r.past ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Text style={{ color: t.muted, fontSize: 13 }}>{r.free} free</Text>
-                <Pressable onPress={() => post(r.start, 0)} style={{ borderWidth: 1, borderColor: t.brand, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 }}>
-                  <Text style={{ color: t.brand, fontWeight: '700', fontSize: 13 }}>Post opening</Text>
-                </Pressable>
-                <Pressable onPress={() => post(r.start, 20)} style={{ backgroundColor: t.brand, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 }}>
-                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>Post at 20% off</Text>
+                <Pressable onPress={() => setPostFrom(r.m)} hitSlop={6}>
+                  <Text style={{ color: t.brand, fontWeight: '700', fontSize: 13 }}>Offer from here</Text>
                 </Pressable>
               </View>
             ) : !r.starting.length ? (
@@ -172,9 +185,75 @@ function DayView({ salon }) {
           </View>
         </View>
       ))}
+      {postFrom != null && hours && (
+        <PostSheet tz={tz} dayLabel={day ? 'Tomorrow' : 'Today'} from0={postFrom} opens={toMin(hours.opens)} closes={toMin(hours.closes)}
+          nowMin={localNowMin(tz, day)} minDur={minDur} onClose={() => setPostFrom(null)}
+          onPost={async (a, b, pct) => { if (await post(a, b, pct)) setPostFrom(null); }} />
+      )}
     </View>
   );
 }
+
+// Minutes after midnight in the salon's time zone; for tomorrow, -1 (nothing is in the past yet).
+function localNowMin(tz, day) {
+  if (day) return -1;
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+  const get = (k) => +p.find((x) => x.type === k).value;
+  return (get('hour') % 24) * 60 + get('minute');
+}
+
+const label12 = (m) => { const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
+
+// The salon picks exactly when it's free: from and to, in 15-minute steps, plus an optional discount.
+function PostSheet({ tz, dayLabel, from0, opens, closes, nowMin, minDur, onClose, onPost }) {
+  const t = useTheme();
+  const [from, setFrom] = useState(from0);
+  const [to, setTo] = useState(Math.min(closes, from0 + Math.max(60, Math.ceil(minDur / 15) * 15)));
+  const [pct, setPct] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const earliest = Math.max(opens, nowMin >= 0 ? Math.ceil((nowMin + 15) / 15) * 15 : opens);
+  const okLen = to - from >= minDur;
+
+  const Stepper = ({ label, value, onChange, min, max }) => (
+    <View style={{ flex: 1, alignItems: 'center', gap: 8, backgroundColor: t.card, borderRadius: 16, borderWidth: 1, borderColor: t.line, padding: 14 }}>
+      <Text style={{ color: t.muted, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: t.text, fontSize: 26, fontWeight: '700' }}>{label12(value)}</Text>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Pressable onPress={() => onChange(Math.max(min, value - 15))} disabled={value <= min} style={stepBtn(t, value <= min)}><Text style={{ color: t.text, fontSize: 20 }}>−</Text></Pressable>
+        <Pressable onPress={() => onChange(Math.min(max, value + 15))} disabled={value >= max} style={stepBtn(t, value >= max)}><Text style={{ color: t.text, fontSize: 20 }}>+</Text></Pressable>
+      </View>
+    </View>
+  );
+
+  return (
+    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: t.bg, padding: 20, gap: 18 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <H2>Offer free time · {dayLabel}</H2>
+          <Pressable onPress={onClose} hitSlop={12}><Text style={{ color: t.text, fontSize: 20 }}>✕</Text></Pressable>
+        </View>
+        <Muted>Clients can book any of your services that fits inside this time. Whatever is left stays on offer.</Muted>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <Stepper label="From" value={from} min={earliest} max={closes - 15} onChange={(v) => { setFrom(v); if (to <= v) setTo(Math.min(closes, v + 15)); }} />
+          <Stepper label="To" value={to} min={from + 15} max={closes} onChange={setTo} />
+        </View>
+        <View style={{ gap: 8 }}>
+          <Text style={{ color: t.text, fontWeight: '600' }}>Discount</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {[0, 10, 20, 30].map((p) => <Chip key={p} small label={p ? `${p}% off` : 'Full price'} on={pct === p} onPress={() => setPct(p)} />)}
+          </View>
+        </View>
+        {!okLen && <Text style={{ color: t.brand }}>Make it at least {minDur} minutes so your shortest service fits.</Text>}
+        <View style={{ flex: 1 }} />
+        <Muted style={{ textAlign: 'center' }}>Clients will see: free {label12(from)} – {label12(to)}{pct ? ` · ${pct}% off` : ''}</Muted>
+        <Button label={saving ? 'Posting…' : 'Offer to clients'} disabled={saving || !okLen}
+          onPress={async () => { setSaving(true); await onPost(from, to, pct); setSaving(false); }} />
+      </View>
+    </Modal>
+  );
+}
+
+const stepBtn = (t, off) => ({ width: 48, height: 40, borderRadius: 12, borderWidth: 1, borderColor: t.line, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.35 : 1, backgroundColor: t.bg });
 
 function Stat({ label, value }) {
   const t = useTheme();

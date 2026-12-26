@@ -7,7 +7,7 @@ try { Maps = require('react-native-maps'); } catch (e) { Maps = null; }
 const MapView = Maps?.default ?? null;
 const Marker = Maps?.Marker ?? null;
 import { CATCOL, CATS, money, useTheme } from '../lib/theme';
-import { freeSlots, fmtDay, fmtTime } from '../lib/slots';
+import { freeSlots, fmtDay, fmtRange, fmtTime } from '../lib/slots';
 import { rating } from '../lib/useData';
 import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
 
@@ -37,7 +37,7 @@ export default function FreeSlots({ data, onBook }) {
     const ids = new Set(visible.map((s) => s.id));
     return openings.filter((o) => ids.has(o.salon_id)).slice(0, 12);
   }, [openings, visible]);
-  const isFreed = (sid, start) => openings.some((o) => o.salon_id === sid && new Date(o.starts_at).getTime() === start.getTime());
+  const isFreed = (sid, start) => openings.some((o) => o.salon_id === sid && new Date(o.starts_at) <= start && new Date(o.ends_at) > start);
   const total = Object.values(slotsBySalon).reduce((a, x) => a + x.length, 0);
   const byId = Object.fromEntries(salons.map((s) => [s.id, s]));
 
@@ -85,9 +85,9 @@ export default function FreeSlots({ data, onBook }) {
             if (!s) return null;
             const label = o.kind === 'opening' ? 'Last-minute opening' : 'Just freed up';
             return (
-              <Pressable key={o.id} onPress={() => onBook(s, new Date(o.starts_at), o)} style={({ pressed }) => [st.freed, { backgroundColor: t.brand, opacity: pressed ? 0.85 : 1 }]}>
+              <Pressable key={o.id} onPress={() => onBook(s, null, o)} style={({ pressed }) => [st.freed, { backgroundColor: t.brand, opacity: pressed ? 0.85 : 1 }]}>
                 <View style={st.badge}><Text style={st.badgeText}>{label}{o.discount_pct ? ` · ${o.discount_pct}% off` : ''}</Text></View>
-                <Text style={st.freedTime}>{fmtTime(o.starts_at, s.timezone)}</Text>
+                <Text style={st.freedTime} numberOfLines={1} adjustsFontSizeToFit>{fmtRange(o.starts_at, o.ends_at, s.timezone)}</Text>
                 <Text style={st.freedLine} numberOfLines={1}>{fmtDay(o.starts_at, s.timezone)} · {s.name}</Text>
                 <Text style={[st.freedLine, { opacity: 0.8, fontSize: 14 }]}>{s.city}</Text>
               </Pressable>
@@ -139,7 +139,7 @@ export default function FreeSlots({ data, onBook }) {
                     {slots.slice(0, 7).map((x) => {
                       const fr = isFreed(s.id, x);
                       return (
-                        <Pressable key={x.getTime()} onPress={() => onBook(s, x)} style={({ pressed }) => [st.time, { borderColor: fr ? t.pink : t.line, backgroundColor: fr ? t.pink : t.bg, opacity: pressed ? 0.7 : 1 }]}>
+                        <Pressable key={x.getTime()} onPress={() => onBook(s, x, fr ? openings.find((o) => o.salon_id === s.id && new Date(o.starts_at) <= x && new Date(o.ends_at) > x) : undefined)} style={({ pressed }) => [st.time, { borderColor: fr ? t.pink : t.line, backgroundColor: fr ? t.pink : t.bg, opacity: pressed ? 0.7 : 1 }]}>
                           <Text style={{ color: fr ? t.pinkText : t.text, fontWeight: fr ? '700' : '500', fontSize: 15 }}>{fmtTime(x, s.timezone)}</Text>
                         </Pressable>
                       );
@@ -192,10 +192,10 @@ function SimpleMap({ salons, counts, sel, onPick, t }) {
 
 const st = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  freed: { width: 210, borderRadius: 18, padding: 14, gap: 3 },
+  freed: { width: 240, borderRadius: 18, padding: 14, gap: 3 },
   badge: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, marginBottom: 4 },
   badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  freedTime: { color: '#fff', fontSize: 28, fontWeight: '700' },
+  freedTime: { color: '#fff', fontSize: 24, fontWeight: '700' },
   freedLine: { color: '#fff', fontSize: 15 },
   mapWrap: { height: 260, margin: 20, borderRadius: 18, overflow: 'hidden', borderWidth: 1 },
   pin: { minWidth: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#fff', paddingHorizontal: 6 },

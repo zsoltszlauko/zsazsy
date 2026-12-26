@@ -86,3 +86,21 @@ export function fits(salon, start, minutes, busy) {
   const taken = busy.filter((b) => b.salon_id === salon.id && new Date(b.starts_at) < end && new Date(b.ends_at) > start).length;
   return taken < salon.chairs;
 }
+
+// Start times inside a salon's free window (every 15 minutes) where a service of
+// `minutes` length fits before the window ends and a chair is open.
+export function windowStarts(salon, opening, minutes, busy) {
+  const out = [];
+  const end = new Date(opening.ends_at).getTime();
+  const soon = Date.now() + 20 * 60000;
+  for (let t = new Date(opening.starts_at).getTime(); t + minutes * 60000 <= end; t += 15 * 60000) {
+    if (t < soon) continue;
+    const start = new Date(t);
+    if (fits(salon, start, minutes, busy)) out.push(start);
+  }
+  return out;
+}
+
+export function fmtRange(a, b, tz) {
+  return `${fmtTime(a, tz)} – ${fmtTime(b, tz)}`;
+}
