@@ -214,13 +214,13 @@ function SimpleMap({ region: REGION, cityList, salons, counts, sel, onPick, t })
   const cities = cityList.map((c) => [c.name, c.lat, c.lng]);
   return (
     <View style={StyleSheet.absoluteFill} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      {box && cities.map(([name, la, ln]) => (
-        <Text key={name} style={{ position: 'absolute', left: Math.min(Math.max(pos(la, ln).left - 120, 8), box.w - 110), top: Math.min(Math.max(pos(la, ln).top + 30, 6), box.h - 30), color: t.muted, fontSize: 20, fontStyle: 'italic', fontFamily: 'Georgia' }}>{name}</Text>
-      ))}
       {box && salons.map((s) => (
         <Pressable key={s.id} onPress={() => onPick(s.id)} style={{ position: 'absolute', ...pos(s.lat, s.lng) }} hitSlop={6}>
           <Pin n={counts[s.id].length} cat={s.category} on={sel === s.id} />
         </Pressable>
+      ))}
+      {box && cities.map(([name, la, ln]) => (
+        <Text key={name} style={{ position: 'absolute', left: Math.min(Math.max(pos(la, ln).left - 120, 8), box.w - 110), top: Math.min(Math.max(pos(la, ln).top + 30, 6), box.h - 30), color: t.muted, fontSize: 18, fontStyle: 'italic', fontFamily: 'Georgia', backgroundColor: t.bg2, opacity: 0.92, paddingHorizontal: 6, borderRadius: 8, overflow: 'hidden' }}>{name}</Text>
       ))}
     </View>
   );
