@@ -18,10 +18,10 @@ export default function SalonSignup({ userId, onDone }) {
   const [busy, setBusy] = useState(false);
   const [spotsLeft, setSpotsLeft] = useState(null);
 
-  // The first 10 real salons are founding salons.
+  // The first 16 real salons are founding salons.
   useEffect(() => {
     supabase.from('salons').select('id', { count: 'exact', head: true }).eq('is_sample', false)
-      .then(({ count }) => { if (count != null) setSpotsLeft(Math.max(0, 10 - count)); });
+      .then(({ count }) => { if (count != null) setSpotsLeft(Math.max(0, 16 - count)); });
   }, []);
   const [err, setErr] = useState(null);
   const [you, setYou] = useState('');
@@ -56,10 +56,10 @@ export default function SalonSignup({ userId, onDone }) {
         <H1>For salons</H1>
         <Card style={{ gap: 6 }}>
           <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>Fill your empty chairs</Text>
-          <Muted>When a client cancels, Zsazsy offers the time to moms nearby in seconds. You can also post a last-minute opening with one tap. Free for your first 3 months. The first 10 salons become founding salons and then pay $19/month, locked in for life. Everyone else pays $25/month. No commission, no contract.</Muted>
+          <Muted>When a client cancels, Zsazsy offers the time to moms nearby in seconds. You can also post a last-minute opening with one tap. Free for your first 3 months. The first 16 salons become founding salons and then pay $19/month, locked in for life. Everyone else pays $25/month. No commission, no contract.</Muted>
           {spotsLeft != null && (
             <Text style={{ color: t.brand, fontWeight: '700', marginTop: 4 }}>
-              {spotsLeft > 0 ? `${spotsLeft} of 10 founding spots left` : 'Founding spots are taken · $25/month after 3 free months'}
+              {spotsLeft > 0 ? `${spotsLeft} of 16 founding spots left` : 'Founding spots are taken · $25/month after 3 free months'}
             </Text>
           )}
         </Card>
