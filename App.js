@@ -57,7 +57,7 @@ function Main({ userId }) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }}>
       <View style={{ flex: 1 }}>
-        {tab === 'slots' && <FreeSlots data={data} onBook={(salon, start, opening) => setBooking({ salon, start, opening })} onSalons={() => setTab('salon')} onAdmin={isAdmin ? () => setTab('admin') : null} />}
+        {tab === 'slots' && <FreeSlots data={data} userId={userId} onBook={(salon, start, opening) => setBooking({ salon, start, opening })} onSalons={() => setTab('salon')} onAdmin={isAdmin ? () => setTab('admin') : null} />}
         {tab === 'mine' && <MyBookings userId={userId} version={version} onChanged={changed} />}
         {tab === 'admin' && <AdminHome myId={userId} onBack={() => setTab('slots')} onOpenSalon={(id) => { setAdminSalon(id); setTab('adminSalon'); }} />}
         {tab === 'adminSalon' && <SalonHome key={adminSalon} userId={userId} salonId={adminSalon} backLabel="‹ Back to admin" onBack={() => setTab('admin')} />}

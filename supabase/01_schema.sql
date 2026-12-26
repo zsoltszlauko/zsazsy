@@ -333,3 +333,21 @@ language sql stable security definer set search_path = public as $$
   where b.status = 'booked' and b.starts_at < p_to and b.ends_at > p_from
     and p_to - p_from <= interval '8 days';
 $$;
+
+-- ============ "First dibs": moms who want to hear when a time frees up ============
+create table public.alerts (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  email       text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and length(email) <= 200),
+  categories  text[] not null default '{}',
+  cities      text[] not null default '{}',
+  times       text[] not null default '{}',
+  active      boolean not null default true,
+  created_at  timestamptz not null default now(),
+  unique (user_id)
+);
+alter table public.alerts enable row level security;
+create policy "own alert" on public.alerts for select using (user_id = auth.uid() or is_admin());
+create policy "add own alert" on public.alerts for insert with check (user_id = auth.uid());
+create policy "edit own alert" on public.alerts for update using (user_id = auth.uid() or is_admin()) with check (user_id = auth.uid() or is_admin());
+create policy "admin removes alert" on public.alerts for delete using (user_id = auth.uid() or is_admin());

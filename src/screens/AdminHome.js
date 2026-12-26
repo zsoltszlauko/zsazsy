@@ -22,6 +22,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
   const [saving, setSaving] = useState(false);
   const [showSamples, setShowSamples] = useState(false);
   const [bookList, setBookList] = useState([]);
+  const [alerts, setAlerts] = useState([]);
 
   const load = useCallback(async () => {
     const m = isoDay(monthStart());
@@ -34,6 +35,8 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
     ]);
     const bl = await supabase.from('bookings').select('id,status,starts_at,price_cents,from_freed,client_id,salons(name,timezone),services(name)').order('starts_at', { ascending: false }).limit(40);
     setBookList(bl.data || []);
+    const al = await supabase.from('alerts').select('*').order('created_at', { ascending: false });
+    setAlerts(al.data || []);
     if (p.error) { notify('Couldn’t load', p.error.message); return; }
     setProfiles(p.data); setBookings(b.data || []); setSalons(s.data || []);
     setSpend(Object.fromEntries((a.data || []).map((x) => [x.source, String(x.amount_cents / 100)])));
@@ -113,10 +116,26 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
         <Stat label="Bookings" value={booked.length} />
         <Stat label="From freed slots" value={freed.length} />
         <Stat label="Cancellations" value={cancelled.length} />
+        <Stat label="On first-dibs list" value={alerts.filter((a) => a.active).length} />
         <Stat label="Booked value" value={money(booked.reduce((x, b) => x + b.price_cents, 0))} />
       </View>
 
       <Approvals onChanged={load} />
+
+      <Card style={{ gap: 8 }}>
+        <H2>First dibs list</H2>
+        <Muted>Moms who asked to hear when a time frees up. When a salon in their city posts a time, these are the people to tell.</Muted>
+        {alerts.length === 0 && <Muted>Nobody yet.</Muted>}
+        {alerts.slice(0, 30).map((a) => {
+          const who = profiles.find((p) => p.id === a.user_id);
+          return (
+            <View key={a.id} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
+              <Text style={{ color: t.text }}><Text style={{ fontWeight: '700' }}>{who?.name || 'Guest'}</Text> · {a.email}</Text>
+              <Muted>{[a.categories.map((k) => CATS.find((c) => c[0] === k)?.[1]).join(', ') || 'Anything', a.cities.join(', ') || 'Any city', a.times.join(', ') || 'Any time'].join(' · ')}{who?.source ? ` · ${who.source}` : ''}</Muted>
+            </View>
+          );
+        })}
+      </Card>
 
       <Card style={{ gap: 10 }}>
         <H2>Where users come from</H2>

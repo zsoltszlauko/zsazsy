@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import { Platform } from 'react-native';
 import { supabase } from './supabase';
+
+// Sample salons are only for showing salons how it works: open the site with ?demo in the address.
+export const DEMO = Platform.OS === 'web' && typeof window !== 'undefined' && /[?&]demo\b/.test(window.location.search);
 
 // Loads salons, busy times for today and tomorrow, and the freed-up feed.
 // The freed-up feed is live: when anyone cancels, every phone refreshes.
@@ -15,11 +19,11 @@ export function useData() {
   const loadSalons = useCallback(async () => {
     const { data, error } = await supabase
       .from('salons')
-      .select('id,name,category,city,address,lat,lng,chairs,timezone,salon_hours(weekday,opens,closes),services(id,name,duration_min,price_cents,active),reviews(rating)')
+      .select('id,name,category,city,address,lat,lng,chairs,timezone,is_sample,salon_hours(weekday,opens,closes),services(id,name,duration_min,price_cents,active),reviews(rating)')
       .eq('approved', true)
       .order('name');
     if (error) throw error;
-    setSalons(data.map((s) => ({ ...s, services: s.services.filter((v) => v.active).sort((a, b) => a.price_cents - b.price_cents) })));
+    setSalons(data.filter((s) => DEMO || !s.is_sample).map((s) => ({ ...s, services: s.services.filter((v) => v.active).sort((a, b) => a.price_cents - b.price_cents) })));
   }, []);
 
   const loadLive = useCallback(async () => {

@@ -451,7 +451,7 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
         <TextInput value={f.name} onChangeText={(v) => set({ name: v })} style={input} />
         <Muted>Type</Muted>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {CATS.map(([k, label]) => <Chip key={k} small label={label} on={f.category === k} onPress={() => set({ category: k })} />)}
+          {CATS.filter(([k]) => k !== 'all').map(([k, label]) => <Chip key={k} small label={label} on={f.category === k} onPress={() => set({ category: k })} />)}
         </View>
         <Muted>City</Muted>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

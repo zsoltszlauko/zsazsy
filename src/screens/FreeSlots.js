@@ -8,13 +8,14 @@ const MapView = Maps?.default ?? null;
 const Marker = Maps?.Marker ?? null;
 import { CATCOL, CATS, money, useTheme } from '../lib/theme';
 import { freeSlots, fmtDay, fmtRange, fmtTime } from '../lib/slots';
-import { rating } from '../lib/useData';
+import { DEMO, rating } from '../lib/useData';
+import FirstDibs from '../components/FirstDibs';
 import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
 
 const CITIES = ['Frisco', 'McKinney', 'Plano'];
 const REGION = { latitude: 33.105, longitude: -96.74, latitudeDelta: 0.24, longitudeDelta: 0.24 };
 
-export default function FreeSlots({ data, onBook, onSalons, onAdmin }) {
+export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
   const t = useTheme();
   const { salons, busy, openings, loading, error, refresh } = data;
   const [day, setDay] = useState(0);
@@ -72,9 +73,23 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin }) {
           </View>
         </View>
         <H1>Free beauty times near you</H1>
-        <Muted>Freed-up appointments in Frisco, McKinney and Plano. Pick a time, book in two taps, dahling. {total} open {day ? 'tomorrow' : 'today'}.</Muted>
+        <Muted>Freed-up appointments in Frisco, McKinney and Plano. Pick a time, book in two taps, dahling.{salons.length ? ` ${total} open ${day ? 'tomorrow' : 'today'}.` : ''}</Muted>
       </View>
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
+      {DEMO && (
+        <View style={{ marginHorizontal: 20, marginTop: 10, backgroundColor: t.pink, borderRadius: 12, padding: 10 }}>
+          <Text style={{ color: t.pinkText, fontWeight: '700', fontSize: 13 }}>Demo · sample salons, to show how Zsazsy works. Bookings here are not real.</Text>
+        </View>
+      )}
+      {!loading && !salons.length && (
+        <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 12 }}>
+          <Card style={{ gap: 6 }}>
+            <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 34, color: t.gold, fontWeight: '700' }}>Coming soon, dahling.</Text>
+            <Muted>We’re signing up the best salons in Frisco, McKinney and Plano right now. Be the first to grab their freed-up times.</Muted>
+          </Card>
+          <FirstDibs userId={userId} />
+        </View>
+      )}
 
       <View style={{ gap: 10, marginTop: 14 }}>
         <ChipRow>
@@ -88,6 +103,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin }) {
         </ChipRow>
       </View>
 
+      {salons.length > 0 && <>
       <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 2 }}>
         <H2>Just freed up</H2>
         <Muted>Someone’s loss is your gain, dahling. First come, first served.</Muted>
@@ -171,7 +187,9 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin }) {
             </View>
           );
         })}
+        <View style={{ marginTop: 12 }}><FirstDibs userId={userId} /></View>
       </View>
+      </>}
     </ScrollView>
   );
 }
