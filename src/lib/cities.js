@@ -49,13 +49,18 @@ export function regionFor(list) {
   };
 }
 
-// Looks a city up on OpenStreetMap to get its map position (used only by the admin when adding a city).
+const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
+
+// Looks a US city up (Open-Meteo's free place search) to get its map position and time zone.
+// Used only by the admin when adding a city.
 export async function lookUpCity(name, state) {
-  const q = encodeURIComponent(`${name}, ${state}, USA`);
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${q}`, { headers: { Accept: 'application/json' } });
+  const st = STATES[state.trim().toUpperCase()];
+  if (!st) throw new Error('Use the two-letter state code, like TX or FL.');
+  const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=${encodeURIComponent(name.trim())}`);
   const j = await r.json();
-  if (!j?.length) return null;
-  return { lat: parseFloat(j[0].lat), lng: parseFloat(j[0].lon), label: j[0].display_name };
+  const hit = (j.results || []).find((x) => x.country_code === 'US' && x.admin1 === st);
+  if (!hit) return null;
+  return { lat: hit.latitude, lng: hit.longitude, timezone: hit.timezone, label: [hit.name, hit.admin2 && `${hit.admin2} County`, hit.admin1].filter(Boolean).join(', ') };
 }
 
 export const TIMEZONES = [

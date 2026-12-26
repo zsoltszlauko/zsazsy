@@ -258,7 +258,7 @@ function CitiesAdmin({ salons }) {
     setBusy(true); setFound(null);
     try {
       const r = await lookUpCity(name.trim(), state.trim());
-      if (!r) notify('Not found', 'Check the spelling of the city and the state.'); else setFound(r);
+      if (!r) notify('Not found', 'Check the spelling of the city and the state.'); else { setFound(r); if (TIMEZONES.some((z) => z[0] === r.timezone)) setTz(r.timezone); }
     } catch (e) { notify('Couldn’t look it up', e.message); }
     setBusy(false);
   }
