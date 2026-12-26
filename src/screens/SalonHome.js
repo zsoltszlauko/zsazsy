@@ -217,7 +217,7 @@ function PricesEditor({ salon, onSaved }) {
         <Card key={r.id || 'new' + i} style={{ gap: 8, opacity: r.active ? 1 : 0.55 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TextInput value={r.name} onChangeText={(v) => set(i, { name: v })} placeholder="Service name" placeholderTextColor={t.muted} style={[input, { flex: 1 }]} />
-            <Switch value={r.active} onValueChange={(v) => set(i, { active: v })} trackColor={{ true: t.brand }} />
+            <Switch value={r.active} onValueChange={(v) => set(i, { active: v })} trackColor={{ true: t.brand, false: t.line }} thumbColor="#FFFFFF" activeThumbColor="#FFFFFF" />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={{ color: t.muted }}>$</Text>
@@ -268,7 +268,7 @@ function HoursEditor({ salon, onSaved }) {
         return (
           <View key={wd} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Text style={{ width: 44, color: t.text, fontWeight: '700' }}>{DAYS[wd]}</Text>
-            <Switch value={x.open} onValueChange={(v) => set(wd, { open: v })} trackColor={{ true: t.brand }} />
+            <Switch value={x.open} onValueChange={(v) => set(wd, { open: v })} trackColor={{ true: t.brand, false: t.line }} thumbColor="#FFFFFF" activeThumbColor="#FFFFFF" />
             {x.open ? (
               <>
                 <TextInput value={x.opens} onChangeText={(v) => set(wd, { opens: v })} style={input} />
