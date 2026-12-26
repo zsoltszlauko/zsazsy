@@ -1,0 +1,83 @@
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { supabase } from '../lib/supabase';
+import { CATS, useTheme } from '../lib/theme';
+import { CITY_CENTRES, DEFAULT_HOURS, SERVICE_TEMPLATES } from '../lib/templates';
+import { Button, Card, Chip, H1, Muted } from '../components/ui';
+
+// A salon adds itself in one short form. Hours and services start from sensible
+// defaults and can be changed right away. Zsazsy approves the salon before clients see it.
+export default function SalonSignup({ userId, onDone }) {
+  const t = useTheme();
+  const [name, setName] = useState('');
+  const [cat, setCat] = useState(null);
+  const [city, setCity] = useState(null);
+  const [address, setAddress] = useState('');
+  const [chairs, setChairs] = useState(2);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+
+  async function save() {
+    setBusy(true); setErr(null);
+    const [lat, lng] = CITY_CENTRES[city];
+    const jitter = () => (Math.random() - 0.5) * 0.02;
+    const { data: salon, error } = await supabase.from('salons').insert({
+      owner_id: userId, name: name.trim(), category: cat, city, address: address.trim() || city + ', TX',
+      lat: lat + jitter(), lng: lng + jitter(), chairs,
+    }).select('id').single();
+    if (error) { setBusy(false); setErr(error.message); return; }
+    const h = await supabase.from('salon_hours').insert(DEFAULT_HOURS.map((x) => ({ ...x, salon_id: salon.id })));
+    const s = await supabase.from('services').insert(SERVICE_TEMPLATES[cat].map(([n, m, p]) => ({ salon_id: salon.id, name: n, duration_min: m, price_cents: p })));
+    setBusy(false);
+    if (h.error || s.error) { setErr((h.error || s.error).message); return; }
+    onDone();
+  }
+
+  const input = { height: 50, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, color: t.text, paddingHorizontal: 14, fontSize: 16 };
+  const label = { color: t.text, fontWeight: '600', fontSize: 15 };
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+        <H1>For salons</H1>
+        <Card style={{ gap: 6 }}>
+          <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>Fill your empty chairs</Text>
+          <Muted>When a client cancels, Zsazsy offers the time to moms nearby in seconds. You can also post a last-minute opening with one tap. Free while we launch in Frisco, McKinney and Plano.</Muted>
+        </Card>
+
+        <View style={{ gap: 8 }}>
+          <Text style={label}>Salon name</Text>
+          <TextInput value={name} onChangeText={setName} placeholder="e.g. Bloom Nail Studio" placeholderTextColor={t.muted} style={input} />
+        </View>
+        <View style={{ gap: 8 }}>
+          <Text style={label}>What do you do?</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {CATS.filter(([k]) => k !== 'all').map(([k, l]) => <Chip key={k} small label={l} on={cat === k} onPress={() => setCat(k)} />)}
+          </View>
+        </View>
+        <View style={{ gap: 8 }}>
+          <Text style={label}>City</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {Object.keys(CITY_CENTRES).map((c) => <Chip key={c} small label={c} on={city === c} onPress={() => setCity(c)} />)}
+          </View>
+        </View>
+        <View style={{ gap: 8 }}>
+          <Text style={label}>Street address</Text>
+          <TextInput value={address} onChangeText={setAddress} placeholder="e.g. 5th St & Main St" placeholderTextColor={t.muted} style={input} />
+        </View>
+        <View style={{ gap: 8 }}>
+          <Text style={label}>How many clients can you serve at once?</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Button kind="secondary" label="−" onPress={() => setChairs((c) => Math.max(1, c - 1))} />
+            <Text style={{ color: t.text, fontSize: 24, fontWeight: '700', minWidth: 30, textAlign: 'center' }}>{chairs}</Text>
+            <Button kind="secondary" label="+" onPress={() => setChairs((c) => Math.min(20, c + 1))} />
+            <Muted>chairs</Muted>
+          </View>
+        </View>
+        <Muted>We start you with Mon–Sat, 9 AM–7 PM and typical services and prices. You can change everything on the next screen.</Muted>
+        {err && <Text style={{ color: t.brand }}>{err}</Text>}
+        <Button label={busy ? 'Saving…' : 'Add my salon'} onPress={save} disabled={busy || !name.trim() || !cat || !city} />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
