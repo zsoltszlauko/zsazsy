@@ -11,6 +11,7 @@ export default function MyBookings({ userId, version, onChanged }) {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    if (!userId) { setRows([]); setLoading(false); return; }
     const { data, error } = await supabase
       .from('bookings')
       .select('id,salon_id,starts_at,ends_at,price_cents,status,from_freed,salons(name,city,address,timezone),services(name),reviews(id,rating)')
@@ -84,9 +85,9 @@ export default function MyBookings({ userId, version, onChanged }) {
           </Card>
         );
       })}
-      <Pressable onPress={async () => { if (await confirmAsk('Sign out?', 'In this test version you’ll start again as a new guest, and your current bookings won’t show here any more.', 'Sign out')) supabase.auth.signOut(); }} style={{ marginTop: 30, alignSelf: 'center' }}>
+      {userId && <Pressable onPress={async () => { if (await confirmAsk('Sign out?', 'In this test version you’ll start again as a new guest, and your current bookings won’t show here any more.', 'Sign out')) supabase.auth.signOut(); }} style={{ marginTop: 30, alignSelf: 'center' }}>
         <Text style={{ color: t.muted, fontSize: 14, textDecorationLine: 'underline' }}>Sign out</Text>
-      </Pressable>
+      </Pressable>}
     </ScrollView>
   );
 }

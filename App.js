@@ -5,7 +5,6 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from './src/lib/supabase';
 import { useTheme } from './src/lib/theme';
 import { useData } from './src/lib/useData';
-import Welcome from './src/screens/Welcome';
 import FreeSlots from './src/screens/FreeSlots';
 import MyBookings from './src/screens/MyBookings';
 import SalonHome from './src/screens/SalonHome';
@@ -35,7 +34,7 @@ function Root() {
   return (
     <>
       <StatusBar style="auto" />
-      {session ? <Main userId={session.user.id} /> : <Welcome />}
+      <Main userId={session?.user.id ?? null} />
     </>
   );
 }

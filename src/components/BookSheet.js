@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { fits, fmtDay, fmtRange, fmtTime, freeSlots, windowStarts } from '../lib/slots';
 import { money, useTheme } from '../lib/theme';
 import { Button, Muted } from './ui';
+import { NameFields, signInGuest } from './NameFields';
 
 // Booking in two taps: choose a service (and a time, if none was chosen), then confirm.
 export default function BookSheet({ salon, start, opening, busy, userId, onClose, onBooked }) {
@@ -14,6 +15,8 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
   const [svc, setSvc] = useState(null);
   const [state, setState] = useState('pick'); // pick | saving | done
   const [err, setErr] = useState(null);
+  const [name, setName] = useState('');
+  const [source, setSource] = useState(null);
 
   useEffect(() => { setTime(start); setSvc(null); setState('pick'); setErr(null); }, [salon, start]);
 
@@ -34,8 +37,12 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
 
   async function book() {
     setState('saving'); setErr(null);
+    let uid = userId;
+    if (!uid) {
+      try { uid = await signInGuest(name, source); } catch (e) { setState('pick'); setErr(e.message); return; }
+    }
     const { error } = await supabase.from('bookings').insert({
-      salon_id: salon.id, service_id: svc.id, client_id: userId,
+      salon_id: salon.id, service_id: svc.id, client_id: uid,
       starts_at: time.toISOString(), ends_at: time.toISOString(), price_cents: 0,
       from_freed: !!opening,
     });
@@ -123,11 +130,12 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
               )}
             </ScrollView>
             <View style={{ padding: 20, paddingBottom: 20 + insets.bottom, gap: 10, borderTopWidth: 1, borderColor: t.line }}>
+              {!userId && svc && time && <NameFields name={name} setName={setName} source={source} setSource={setSource} />}
               {err && <Text style={{ color: t.brand, fontSize: 15 }}>{err}</Text>}
               <Muted style={{ textAlign: 'center' }}>Pay at the salon. Free cancellation from My bookings.</Muted>
               <Button
                 label={state === 'saving' ? 'Booking…' : svc && time ? `Book ${svc.name} · ${money(priceFor(svc, time))}` : svc ? 'Pick a start time' : 'Choose a service'}
-                onPress={book} disabled={!svc || !time || state === 'saving'} />
+                onPress={book} disabled={!svc || !time || state === 'saving' || (!userId && (!name.trim() || !source))} />
             </View>
           </>
         )}

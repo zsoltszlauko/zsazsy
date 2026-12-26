@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { CATS, useTheme } from '../lib/theme';
 import { CITY_CENTRES, DEFAULT_HOURS, SERVICE_TEMPLATES } from '../lib/templates';
 import { Button, Card, Chip, H1, Muted } from '../components/ui';
+import { NameFields, signInGuest } from '../components/NameFields';
 
 // A salon adds itself in one short form. Hours and services start from sensible
 // defaults and can be changed right away. Zsazsy approves the salon before clients see it.
@@ -16,13 +17,19 @@ export default function SalonSignup({ userId, onDone }) {
   const [chairs, setChairs] = useState(2);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
+  const [you, setYou] = useState('');
+  const [source, setSource] = useState(null);
 
   async function save() {
     setBusy(true); setErr(null);
+    let uid = userId;
+    if (!uid) {
+      try { uid = await signInGuest(you, source); } catch (e) { setBusy(false); setErr(e.message); return; }
+    }
     const [lat, lng] = CITY_CENTRES[city];
     const jitter = () => (Math.random() - 0.5) * 0.02;
     const { data: salon, error } = await supabase.from('salons').insert({
-      owner_id: userId, name: name.trim(), category: cat, city, address: address.trim() || city + ', TX',
+      owner_id: uid, name: name.trim(), category: cat, city, address: address.trim() || city + ', TX',
       lat: lat + jitter(), lng: lng + jitter(), chairs,
     }).select('id').single();
     if (error) { setBusy(false); setErr(error.message); return; }
@@ -75,8 +82,14 @@ export default function SalonSignup({ userId, onDone }) {
           </View>
         </View>
         <Muted>We start you with Mon–Sat, 9 AM–7 PM and typical services and prices. You can change everything on the next screen.</Muted>
+        {!userId && (
+          <Card style={{ gap: 10 }}>
+            <Text style={{ color: t.text, fontWeight: '700' }}>About you</Text>
+            <NameFields name={you} setName={setYou} source={source} setSource={setSource} />
+          </Card>
+        )}
         {err && <Text style={{ color: t.brand }}>{err}</Text>}
-        <Button label={busy ? 'Saving…' : 'Add my salon'} onPress={save} disabled={busy || !name.trim() || !cat || !city} />
+        <Button label={busy ? 'Saving…' : 'Add my salon'} onPress={save} disabled={busy || !name.trim() || !cat || !city || (!userId && (!you.trim() || !source))} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

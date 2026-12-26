@@ -17,6 +17,7 @@ export default function SalonHome({ userId }) {
   const [tab, setTab] = useState('day');
 
   const loadSalon = useCallback(async () => {
+    if (!userId) { setSalon(null); setIsAdmin(false); return; }
     const [{ data }, { data: me }] = await Promise.all([
       supabase.from('salons').select('*,salon_hours(weekday,opens,closes),services(id,name,duration_min,price_cents,active)').eq('owner_id', userId).order('created_at').limit(1),
       supabase.from('profiles').select('role').eq('id', userId).single(),

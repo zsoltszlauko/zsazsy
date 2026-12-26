@@ -57,8 +57,9 @@ export default function FreeSlots({ data, onBook }) {
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={t.brand} />}
     >
       <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 4 }}>
-        <H1>Free times</H1>
-        <Muted>{total} open {day ? 'tomorrow' : 'today'} · pull down to refresh</Muted>
+        <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 36, color: t.gold, fontWeight: '700' }}>Zsazsy</Text>
+        <H1>Free beauty times near you</H1>
+        <Muted>Freed-up appointments in Frisco, McKinney and Plano. Pick a time, book in two taps. {total} open {day ? 'tomorrow' : 'today'}.</Muted>
       </View>
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
 
