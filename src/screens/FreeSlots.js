@@ -72,7 +72,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin }) {
           </View>
         </View>
         <H1>Free beauty times near you</H1>
-        <Muted>Freed-up appointments in Frisco, McKinney and Plano. Pick a time, book in two taps. {total} open {day ? 'tomorrow' : 'today'}.</Muted>
+        <Muted>Freed-up appointments in Frisco, McKinney and Plano. Pick a time, book in two taps, dahling. {total} open {day ? 'tomorrow' : 'today'}.</Muted>
       </View>
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
 
@@ -90,7 +90,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin }) {
 
       <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 2 }}>
         <H2>Just freed up</H2>
-        <Muted>Cancellations and last-minute openings. First come, first served.</Muted>
+        <Muted>Someone’s loss is your gain, dahling. First come, first served.</Muted>
       </View>
       {freed.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20, paddingTop: 12 }}>
@@ -110,7 +110,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin }) {
         </ScrollView>
       ) : (
         <Card style={{ marginHorizontal: 20, marginTop: 12 }}>
-          <Muted>Nothing freed up right now. When someone cancels or a salon posts an opening, it shows here instantly.</Muted>
+          <Muted>Nothing freed up right now, dahling. When someone cancels or a salon posts an opening, it shows up here instantly.</Muted>
         </Card>
       )}
 

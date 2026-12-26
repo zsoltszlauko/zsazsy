@@ -26,8 +26,8 @@ export default function MyBookings({ userId, version, onChanged }) {
 
   async function cancel(b) {
     const ok = await confirmAsk(
-      'Free up this time?',
-      `${b.services.name} at ${b.salons.name}, ${fmtDay(b.starts_at, b.salons.timezone)} ${fmtTime(b.starts_at, b.salons.timezone)}. Someone else can grab it right away.`,
+      'Can’t make it, dahling?',
+      `${b.services.name} at ${b.salons.name}, ${fmtDay(b.starts_at, b.salons.timezone)} ${fmtTime(b.starts_at, b.salons.timezone)}. Another mama can grab it right away.`,
       'Free it up', 'Keep it',
     );
     if (!ok) return;
@@ -50,7 +50,7 @@ export default function MyBookings({ userId, version, onChanged }) {
     <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 40 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={t.brand} />}>
       <H1>My bookings</H1>
-      {!loading && !rows.length && <Card><Muted>No bookings yet. Grab a free time from the Free times tab.</Muted></Card>}
+      {!loading && !rows.length && <Card><Muted>No bookings yet, dahling. A mama deserves an hour for herself. Grab one from Free times.</Muted></Card>}
 
       {upcoming.length > 0 && <H2 style={{ marginTop: 8 }}>Coming up</H2>}
       {upcoming.map((b) => (

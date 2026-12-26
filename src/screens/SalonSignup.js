@@ -55,7 +55,7 @@ export default function SalonSignup({ userId, onDone }) {
       <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
         <H1>For salons</H1>
         <Card style={{ gap: 6 }}>
-          <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>Fill your empty chairs</Text>
+          <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>An empty chair? Never, dahling.</Text>
           <Muted>When a client cancels, Zsazsy offers the time to moms nearby in seconds. You can also post a last-minute opening with one tap. Free for your first 3 months. The first 13 salons become founding salons and then pay $19/month, locked in for life. Everyone else pays $25/month. No commission, no contract.</Muted>
           {spotsLeft != null && (
             <Text style={{ color: t.brand, fontWeight: '700', marginTop: 4 }}>

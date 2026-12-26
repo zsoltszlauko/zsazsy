@@ -128,6 +128,7 @@ function DayView({ salon }) {
     });
     if (error) { notify('Couldn’t post', error.message); return false; }
     load();
+    notify('Posted, dahling', 'Moms nearby can book it right now.');
     return true;
   }
   async function remove(o) {
@@ -300,7 +301,7 @@ function PricesEditor({ salon, onSaved }) {
       if (error) { setSaving(false); notify('Couldn’t save', error.message); return; }
     }
     setSaving(false);
-    notify('Saved', 'Your prices are live.');
+    notify('Saved, dahling', 'Your prices are live.');
     onSaved();
   }
 
