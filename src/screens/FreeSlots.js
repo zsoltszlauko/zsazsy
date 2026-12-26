@@ -91,7 +91,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         </View>
       )}
 
-      <View style={{ gap: 10, marginTop: 14 }}>
+      {salons.length > 0 && <View style={{ gap: 10, marginTop: 14 }}>
         <ChipRow>
           <Chip label="Today" on={day === 0} onPress={() => setDay(0)} />
           <Chip label="Tomorrow" on={day === 1} onPress={() => setDay(1)} />
@@ -101,7 +101,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         <ChipRow>
           {CATS.map(([k, l]) => <Chip key={k} label={l} on={cat === k} onPress={() => setCat(k)} />)}
         </ChipRow>
-      </View>
+      </View>}
 
       {salons.length > 0 && <>
       <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 2 }}>
