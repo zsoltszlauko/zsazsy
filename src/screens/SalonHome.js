@@ -214,16 +214,6 @@ function PostSheet({ tz, dayLabel, from0, opens, closes, nowMin, minDur, onClose
   const earliest = Math.max(opens, nowMin >= 0 ? Math.ceil((nowMin + 15) / 15) * 15 : opens);
   const okLen = to - from >= minDur;
 
-  const Stepper = ({ label, value, onChange, min, max }) => (
-    <View style={{ flex: 1, alignItems: 'center', gap: 8, backgroundColor: t.card, borderRadius: 16, borderWidth: 1, borderColor: t.line, padding: 14 }}>
-      <Text style={{ color: t.muted, fontSize: 13 }}>{label}</Text>
-      <Text style={{ color: t.text, fontSize: 26, fontWeight: '700' }}>{label12(value)}</Text>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Pressable onPress={() => onChange(Math.max(min, value - 15))} disabled={value <= min} style={stepBtn(t, value <= min)}><Text style={{ color: t.text, fontSize: 20 }}>−</Text></Pressable>
-        <Pressable onPress={() => onChange(Math.min(max, value + 15))} disabled={value >= max} style={stepBtn(t, value >= max)}><Text style={{ color: t.text, fontSize: 20 }}>+</Text></Pressable>
-      </View>
-    </View>
-  );
 
   return (
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -250,6 +240,20 @@ function PostSheet({ tz, dayLabel, from0, opens, closes, nowMin, minDur, onClose
           onPress={async () => { setSaving(true); await onPost(from, to, pct); setSaving(false); }} />
       </View>
     </Modal>
+  );
+}
+
+function Stepper({ label, value, onChange, min, max }) {
+  const t = useTheme();
+  return (
+    <View style={{ flex: 1, alignItems: 'center', gap: 8, backgroundColor: t.card, borderRadius: 16, borderWidth: 1, borderColor: t.line, padding: 14 }}>
+      <Text style={{ color: t.muted, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: t.text, fontSize: 26, fontWeight: '700' }}>{label12(value)}</Text>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Pressable onPress={() => onChange(Math.max(min, value - 15))} disabled={value <= min} style={stepBtn(t, value <= min)}><Text style={{ color: t.text, fontSize: 20 }}>−</Text></Pressable>
+        <Pressable onPress={() => onChange(Math.min(max, value + 15))} disabled={value >= max} style={stepBtn(t, value >= max)}><Text style={{ color: t.text, fontSize: 20 }}>+</Text></Pressable>
+      </View>
+    </View>
   );
 }
 
