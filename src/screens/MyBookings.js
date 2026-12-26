@@ -84,7 +84,7 @@ export default function MyBookings({ userId, version, onChanged }) {
           </Card>
         );
       })}
-      <Pressable onPress={async () => { if (await confirmAsk('Sign out?', 'Your bookings stay saved on this account.', 'Sign out')) supabase.auth.signOut(); }} style={{ marginTop: 30, alignSelf: 'center' }}>
+      <Pressable onPress={async () => { if (await confirmAsk('Sign out?', 'In this test version you’ll start again as a new guest, and your current bookings won’t show here any more.', 'Sign out')) supabase.auth.signOut(); }} style={{ marginTop: 30, alignSelf: 'center' }}>
         <Text style={{ color: t.muted, fontSize: 14, textDecorationLine: 'underline' }}>Sign out</Text>
       </Pressable>
     </ScrollView>
