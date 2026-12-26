@@ -10,6 +10,7 @@ import MyBookings from './src/screens/MyBookings';
 import SalonHome from './src/screens/SalonHome';
 import AdminHome from './src/screens/AdminHome';
 import BookSheet from './src/components/BookSheet';
+import FreedPopup from './src/components/FreedPopup';
 
 export default function App() {
   return (
@@ -52,6 +53,27 @@ function Main({ userId }) {
     if (!userId) { setIsAdmin(false); return; }
     supabase.from('profiles').select('role').eq('id', userId).single().then(({ data }) => setIsAdmin(data?.role === 'admin'));
   }, [userId]);
+  // What she's looking for (from "first dibs"), to pop up only the times that fit her.
+  const [prefs, setPrefs] = useState(null);
+  useEffect(() => {
+    if (!userId) { setPrefs(null); return; }
+    supabase.from('alerts').select('categories,cities,active').eq('user_id', userId).maybeSingle().then(({ data }) => setPrefs(data));
+  }, [userId, version]);
+  const [popup, setPopup] = useState(null);
+  useEffect(() => {
+    const o = data.fresh;
+    if (!o) return;
+    data.clearFresh();
+    if (tab === 'salon' || tab === 'adminSalon' || booking) return; // salons posting their own times don't need it
+    if (new Date(o.starts_at) < new Date(Date.now() + 15 * 60000)) return;
+    const s = data.salons.find((x) => x.id === o.salon_id);
+    if (!s) return; // not a salon she can see
+    if (prefs && prefs.active === false) return;
+    if (prefs?.categories?.length && !prefs.categories.includes(s.category)) return;
+    if (prefs?.cities?.length && !prefs.cities.includes(s.city)) return;
+    setPopup({ salon: s, opening: o });
+  }, [data.fresh]);
+
   const changed = () => { setVersion((v) => v + 1); data.reloadLive().catch(() => {}); };
 
   return (
@@ -72,6 +94,7 @@ function Main({ userId }) {
           </Pressable>
         ))}
       </SafeAreaView>
+      <FreedPopup item={popup} onClose={() => setPopup(null)} onBook={() => { setBooking({ salon: popup.salon, start: null, opening: popup.opening }); setPopup(null); }} />
       {booking && (
         <BookSheet
           {...booking}

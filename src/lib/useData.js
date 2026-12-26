@@ -15,6 +15,7 @@ export function useData() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const busyTimer = useRef(null);
+  const [fresh, setFresh] = useState(null); // the newest opening that just appeared, for the popup
 
   const loadSalons = useCallback(async () => {
     const { data, error } = await supabase
@@ -53,14 +54,17 @@ export function useData() {
     refresh();
     const ch = supabase
       .channel('freed')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'openings' }, () => loadLive().catch(() => {}))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'openings' }, (p) => {
+        loadLive().catch(() => {});
+        if (p.eventType === 'INSERT' && p.new) setFresh({ ...p.new, seenAt: Date.now() });
+      })
       .subscribe();
     busyTimer.current = setInterval(() => loadLive().catch(() => {}), 60000);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && loadLive().catch(() => {}));
     return () => { supabase.removeChannel(ch); clearInterval(busyTimer.current); sub.remove(); };
   }, [refresh, loadLive]);
 
-  return { salons, busy, openings, loading, error, refresh, reloadLive: loadLive };
+  return { salons, busy, openings, loading, error, refresh, reloadLive: loadLive, fresh, clearFresh: () => setFresh(null) };
 }
 
 export function rating(salon) {
