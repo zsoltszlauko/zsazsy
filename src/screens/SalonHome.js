@@ -373,7 +373,7 @@ function HoursEditor({ salon, onSaved }) {
 }
 
 // ---------- For you (admin): approve new salons ----------
-function Approvals({ onChanged }) {
+export function Approvals({ onChanged }) {
   const t = useTheme();
   const [pending, setPending] = useState([]);
   const load = useCallback(async () => {

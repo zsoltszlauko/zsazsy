@@ -8,6 +8,7 @@ import { useData } from './src/lib/useData';
 import FreeSlots from './src/screens/FreeSlots';
 import MyBookings from './src/screens/MyBookings';
 import SalonHome from './src/screens/SalonHome';
+import AdminHome from './src/screens/AdminHome';
 import BookSheet from './src/components/BookSheet';
 
 export default function App() {
@@ -45,13 +46,19 @@ function Main({ userId }) {
   const [tab, setTab] = useState('slots');
   const [booking, setBooking] = useState(null); // { salon, start, opening }
   const [version, setVersion] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    if (!userId) { setIsAdmin(false); return; }
+    supabase.from('profiles').select('role').eq('id', userId).single().then(({ data }) => setIsAdmin(data?.role === 'admin'));
+  }, [userId]);
   const changed = () => { setVersion((v) => v + 1); data.reloadLive().catch(() => {}); };
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }}>
       <View style={{ flex: 1 }}>
-        {tab === 'slots' && <FreeSlots data={data} onBook={(salon, start, opening) => setBooking({ salon, start, opening })} onSalons={() => setTab('salon')} />}
+        {tab === 'slots' && <FreeSlots data={data} onBook={(salon, start, opening) => setBooking({ salon, start, opening })} onSalons={() => setTab('salon')} onAdmin={isAdmin ? () => setTab('admin') : null} />}
         {tab === 'mine' && <MyBookings userId={userId} version={version} onChanged={changed} />}
+        {tab === 'admin' && <AdminHome onBack={() => setTab('slots')} />}
         {tab === 'salon' && <SalonHome userId={userId} onBack={() => { setTab('slots'); data.refresh(); }} />}
       </View>
       <SafeAreaView edges={['bottom']} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: t.line, backgroundColor: t.card }}>
