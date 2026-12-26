@@ -1,6 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+// The real map needs a native module. If it can't load (for example in some test viewers),
+// a simple drawn map with the same pins is shown instead.
+let Maps = null;
+try { Maps = require('react-native-maps'); } catch (e) { Maps = null; }
+const MapView = Maps?.default ?? null;
+const Marker = Maps?.Marker ?? null;
 import { CATCOL, CATS, money, useTheme } from '../lib/theme';
 import { freeSlots, fmtDay, fmtTime } from '../lib/slots';
 import { rating } from '../lib/useData';
@@ -95,19 +100,18 @@ export default function FreeSlots({ data, onBook }) {
         </Card>
       )}
 
-      <View style={[st.mapWrap, { borderColor: t.line }]}>
-        <MapView style={StyleSheet.absoluteFill} initialRegion={REGION} showsPointsOfInterest={false}>
-          {visible.map((s) => {
-            const n = slotsBySalon[s.id].length;
-            return (
+      <View style={[st.mapWrap, { borderColor: t.line, backgroundColor: t.bg2 }]}>
+        {MapView && Marker ? (
+          <MapView style={StyleSheet.absoluteFill} initialRegion={REGION} showsPointsOfInterest={false}>
+            {visible.map((s) => (
               <Marker key={s.id} coordinate={{ latitude: s.lat, longitude: s.lng }} onPress={() => focus(s.id)} tracksViewChanges={false}>
-                <View style={[st.pin, { backgroundColor: n ? CATCOL[s.category] : '#9A8E8A', transform: [{ scale: sel === s.id ? 1.25 : 1 }] }]}>
-                  <Text style={st.pinText}>{n}</Text>
-                </View>
+                <Pin n={slotsBySalon[s.id].length} cat={s.category} on={sel === s.id} />
               </Marker>
-            );
-          })}
-        </MapView>
+            ))}
+          </MapView>
+        ) : (
+          <SimpleMap salons={visible} counts={slotsBySalon} sel={sel} onPick={focus} t={t} />
+        )}
       </View>
 
       <View style={{ paddingHorizontal: 20, gap: 12 }} onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }}>
@@ -155,6 +159,34 @@ export default function FreeSlots({ data, onBook }) {
         })}
       </View>
     </ScrollView>
+  );
+}
+
+function Pin({ n, cat, on }) {
+  return (
+    <View style={[st.pin, { backgroundColor: n ? CATCOL[cat] : '#9A8E8A', transform: [{ scale: on ? 1.25 : 1 }] }]}>
+      <Text style={st.pinText}>{n}</Text>
+    </View>
+  );
+}
+
+// Drawn map: city names and pins placed by their real coordinates.
+function SimpleMap({ salons, counts, sel, onPick, t }) {
+  const [box, setBox] = useState(null);
+  const lat0 = REGION.latitude + REGION.latitudeDelta / 2, lng0 = REGION.longitude - REGION.longitudeDelta / 2;
+  const pos = (lat, lng) => box && ({ left: ((lng - lng0) / REGION.longitudeDelta) * box.w - 17, top: ((lat0 - lat) / REGION.latitudeDelta) * box.h - 17 });
+  const cities = [['Frisco', 33.155, -96.835], ['McKinney', 33.2, -96.66], ['Plano', 33.02, -96.73]];
+  return (
+    <View style={StyleSheet.absoluteFill} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {box && cities.map(([name, la, ln]) => (
+        <Text key={name} style={{ position: 'absolute', ...pos(la, ln), color: t.muted, fontSize: 20, fontStyle: 'italic', fontFamily: 'Georgia' }}>{name}</Text>
+      ))}
+      {box && salons.map((s) => (
+        <Pressable key={s.id} onPress={() => onPick(s.id)} style={{ position: 'absolute', ...pos(s.lat, s.lng) }} hitSlop={6}>
+          <Pin n={counts[s.id].length} cat={s.category} on={sel === s.id} />
+        </Pressable>
+      ))}
+    </View>
   );
 }
 
