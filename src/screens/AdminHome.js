@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { CATS, SOURCES, money, useTheme } from '../lib/theme';
-import { Button, Card, Chip, H1, H2, Muted, notify } from '../components/ui';
+import { Button, Card, Chip, H1, H2, Muted, confirmAsk, notify } from '../components/ui';
 import { Approvals } from './SalonHome';
 
 const FOUNDING_SPOTS = 13;
@@ -11,7 +11,7 @@ const isoDay = (d) => d.toISOString().slice(0, 10);
 
 // Your own control room: who signed up and from where, what got booked,
 // what ads cost per real user, new salons to approve, and app settings.
-export default function AdminHome({ onBack }) {
+export default function AdminHome({ onBack, onOpenSalon, myId }) {
   const t = useTheme();
   const [range, setRange] = useState('month'); // week | month | all
   const [profiles, setProfiles] = useState([]);
@@ -20,6 +20,8 @@ export default function AdminHome({ onBack }) {
   const [spend, setSpend] = useState({});
   const [settings, setSettings] = useState({ cancel_hours: 3, verified_reviews_only: true });
   const [saving, setSaving] = useState(false);
+  const [showSamples, setShowSamples] = useState(false);
+  const [bookList, setBookList] = useState([]);
 
   const load = useCallback(async () => {
     const m = isoDay(monthStart());
@@ -30,6 +32,8 @@ export default function AdminHome({ onBack }) {
       supabase.from('ad_spend').select('*').eq('month', m),
       supabase.from('settings').select('*'),
     ]);
+    const bl = await supabase.from('bookings').select('id,status,starts_at,price_cents,from_freed,client_id,salons(name,timezone),services(name)').order('starts_at', { ascending: false }).limit(40);
+    setBookList(bl.data || []);
     if (p.error) { notify('Couldn’t load', p.error.message); return; }
     setProfiles(p.data); setBookings(b.data || []); setSalons(s.data || []);
     setSpend(Object.fromEntries((a.data || []).map((x) => [x.source, String(x.amount_cents / 100)])));
@@ -69,6 +73,23 @@ export default function AdminHome({ onBack }) {
     setSettings((s) => ({ ...s, [key]: value }));
     const { error } = await supabase.from('settings').upsert({ key, value });
     if (error) notify('Couldn’t save', error.message);
+  }
+
+  async function setBookingStatus(b, status) {
+    if (b.status === status) return;
+    const patch = { status, ...(status === 'cancelled' ? { cancelled_at: new Date().toISOString() } : {}) };
+    const { error } = await supabase.from('bookings').update(patch).eq('id', b.id);
+    if (error) notify('Couldn’t change', error.message); else load();
+  }
+
+  async function setRole(p, role) {
+    if (p.role === role) return;
+    if (p.id === myId && role !== 'admin') {
+      const ok = await confirmAsk('Remove your own admin rights?', 'You won’t see this page any more, and only another admin can give the rights back.', 'Remove');
+      if (!ok) return;
+    }
+    const { error } = await supabase.from('profiles').update({ role }).eq('id', p.id);
+    if (error) notify('Couldn’t change', error.message); else load();
   }
 
   const cell = { flex: 1, color: t.text, fontSize: 14 };
@@ -123,16 +144,39 @@ export default function AdminHome({ onBack }) {
 
       <Card style={{ gap: 8 }}>
         <H2>Salons</H2>
-        <Muted>{liveReal.length} live · {realSalons.length - liveReal.length} waiting · founding spots used {Math.min(FOUNDING_SPOTS, liveReal.length)} of {FOUNDING_SPOTS}</Muted>
-        {realSalons.length === 0 && <Muted>No real salons yet. The 16 sample salons are hidden here.</Muted>}
-        {realSalons.map((s) => (
-          <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Muted>{liveReal.length} live · {realSalons.length - liveReal.length} waiting · founding spots used {Math.min(FOUNDING_SPOTS, liveReal.length)} of {FOUNDING_SPOTS}. Tap a salon to change anything: prices, hours, free times, details, visibility.</Muted>
+        {realSalons.length === 0 && <Muted>No real salons yet.</Muted>}
+        {[...realSalons, ...(showSamples ? salons.filter((s) => s.is_sample) : [])].map((s) => (
+          <Pressable key={s.id} onPress={() => onOpenSalon(s.id)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, opacity: pressed ? 0.6 : 1 })}>
             <Text style={{ flex: 1, color: t.text }}>{s.name} <Text style={{ color: t.muted }}>· {CATS.find((c) => c[0] === s.category)?.[1]} · {s.city}</Text></Text>
             <Text style={{ color: s.approved ? t.brand : t.muted, fontSize: 12, fontWeight: '700' }}>
-              {s.approved ? (liveReal.indexOf(s) < FOUNDING_SPOTS ? 'FOUNDING $19' : '$25') : 'WAITING'}
+              {s.is_sample ? (s.approved ? 'SAMPLE' : 'HIDDEN') : s.approved ? (liveReal.indexOf(s) < FOUNDING_SPOTS ? 'FOUNDING $19' : '$25') : 'WAITING'}
             </Text>
-          </View>
+            <Text style={{ color: t.muted, fontSize: 18 }}>›</Text>
+          </Pressable>
         ))}
+        <Pressable onPress={() => setShowSamples((v) => !v)}><Text style={{ color: t.brand, fontWeight: '700' }}>{showSamples ? 'Hide sample salons' : `Show sample salons (${salons.filter((s) => s.is_sample).length})`}</Text></Pressable>
+      </Card>
+
+      <Card style={{ gap: 8 }}>
+        <H2>Bookings</H2>
+        <Muted>Newest first. Change the status of any booking.</Muted>
+        {bookList.length === 0 && <Muted>No bookings yet.</Muted>}
+        {bookList.map((b) => {
+          const who = profiles.find((p) => p.id === b.client_id)?.name || 'Guest';
+          const when = new Date(b.starts_at).toLocaleString('en-US', { timeZone: b.salons?.timezone || 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          return (
+            <View key={b.id} style={{ gap: 6, paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
+              <Text style={{ color: t.text }}>{when} · <Text style={{ fontWeight: '700' }}>{who}</Text></Text>
+              <Muted>{b.salons?.name} · {b.services?.name} · {money(b.price_cents)}{b.from_freed ? ' · freed slot' : ''}</Muted>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {[['booked', 'Booked'], ['completed', 'Done'], ['no_show', 'No-show'], ['cancelled', 'Cancelled']].map(([k, l]) => (
+                  <Chip key={k} small label={l} on={b.status === k} onPress={() => setBookingStatus(b, k)} />
+                ))}
+              </View>
+            </View>
+          );
+        })}
       </Card>
 
       <Card style={{ gap: 12 }}>
@@ -147,12 +191,20 @@ export default function AdminHome({ onBack }) {
         </View>
       </Card>
 
-      <Card style={{ gap: 6 }}>
-        <H2>Newest users</H2>
-        {profiles.filter((p) => p.role === 'client').slice(0, 15).map((p) => (
-          <Text key={p.id} style={{ color: t.text }}>{p.name || 'Guest'} <Text style={{ color: t.muted }}>· {p.source || '–'} · {new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{bookers.has(p.id) ? ' · booked' : ''}</Text></Text>
+      <Card style={{ gap: 8 }}>
+        <H2>Users</H2>
+        <Muted>Change anyone’s role. Admins can change everything in the app.</Muted>
+        {profiles.slice(0, 40).map((p) => (
+          <View key={p.id} style={{ gap: 6, paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
+            <Text style={{ color: t.text }}>{p.name || 'Guest'}{p.id === myId ? ' (you)' : ''} <Text style={{ color: t.muted }}>· {p.source || '–'} · {new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{bookers.has(p.id) ? ' · booked' : ''}</Text></Text>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {[['client', 'Client'], ['salon_owner', 'Salon'], ['admin', 'Admin']].map(([k, l]) => (
+                <Chip key={k} small label={l} on={p.role === k} onPress={() => setRole(p, k)} />
+              ))}
+            </View>
+          </View>
         ))}
-        {!profiles.some((p) => p.role === 'client') && <Muted>No users yet.</Muted>}
+        {!profiles.length && <Muted>No users yet.</Muted>}
       </Card>
     </ScrollView>
   );

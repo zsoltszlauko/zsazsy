@@ -227,12 +227,18 @@ create trigger bookings_sync before insert or update on public.bookings
 -- Clients only change their own booking's status, and only to cancel it.
 create function public.limit_client_edits() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare h numeric;
 begin
   if is_admin() or owns_salon(old.salon_id) then return new; end if;
   if new.status <> 'cancelled' or old.status <> 'booked'
      or new.starts_at <> old.starts_at or new.service_id <> old.service_id
      or new.salon_id <> old.salon_id or new.client_id <> old.client_id then
     raise exception 'You can only cancel your booking';
+  end if;
+  -- free cancellation only until the admin-set number of hours before the visit
+  select coalesce((value #>> '{}')::numeric, 3) into h from settings where key = 'cancel_hours';
+  if old.starts_at < now() + make_interval(mins => (coalesce(h, 3) * 60)::int) then
+    raise exception 'Free cancellation ends % hours before the visit. Please call the salon.', coalesce(h, 3);
   end if;
   return new;
 end $$;

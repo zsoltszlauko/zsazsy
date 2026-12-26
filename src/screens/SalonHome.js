@@ -4,13 +4,14 @@ import { supabase } from '../lib/supabase';
 import { fmtRange, fmtTime, localDay, zonedTime } from '../lib/slots';
 import { CATS, money, useTheme } from '../lib/theme';
 import { DAYS } from '../lib/templates';
-import { Button, Card, Chip, ChipRow, H1, H2, Muted, notify } from '../components/ui';
+import { Button, Card, Chip, ChipRow, H1, H2, Muted, confirmAsk, notify } from '../components/ui';
+import { CITY_CENTRES } from '../lib/templates';
 import SalonSignup from './SalonSignup';
 
 const toMin = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 const hhmm = (t) => String(t).slice(0, 5);
 
-export default function SalonHome({ userId, onBack }) {
+export default function SalonHome({ userId, onBack, salonId, backLabel = '‹ Back to free times' }) {
   const t = useTheme();
   const [salon, setSalon] = useState(undefined); // undefined = loading, null = none yet
   const [isAdmin, setIsAdmin] = useState(false);
@@ -19,12 +20,14 @@ export default function SalonHome({ userId, onBack }) {
   const loadSalon = useCallback(async () => {
     if (!userId) { setSalon(null); setIsAdmin(false); return; }
     const [{ data }, { data: me }] = await Promise.all([
-      supabase.from('salons').select('*,salon_hours(weekday,opens,closes),services(id,name,duration_min,price_cents,active)').eq('owner_id', userId).order('created_at').limit(1),
+      (salonId
+        ? supabase.from('salons').select('*,salon_hours(weekday,opens,closes),services(id,name,duration_min,price_cents,active)').eq('id', salonId).limit(1)
+        : supabase.from('salons').select('*,salon_hours(weekday,opens,closes),services(id,name,duration_min,price_cents,active)').eq('owner_id', userId).order('created_at').limit(1)),
       supabase.from('profiles').select('role').eq('id', userId).single(),
     ]);
     setSalon(data?.[0] ?? null);
     setIsAdmin(me?.role === 'admin');
-  }, [userId]);
+  }, [userId, salonId]);
 
   useEffect(() => { loadSalon(); }, [loadSalon]);
 
@@ -33,7 +36,7 @@ export default function SalonHome({ userId, onBack }) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
         <View style={{ padding: 20, paddingBottom: 0, gap: 12 }}>
-          <Pressable onPress={onBack} hitSlop={10} style={{ alignSelf: 'flex-start' }}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>‹ Back to free times</Text></Pressable>
+          <Pressable onPress={onBack} hitSlop={10} style={{ alignSelf: 'flex-start' }}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>{backLabel}</Text></Pressable>
           {isAdmin && <Approvals />}
         </View>
         <SalonSignup userId={userId} onDone={loadSalon} />
@@ -44,8 +47,9 @@ export default function SalonHome({ userId, onBack }) {
   return (
     <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 60 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={loadSalon} tintColor={t.brand} />}>
-      <Pressable onPress={onBack} hitSlop={10} style={{ alignSelf: 'flex-start' }}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>‹ Back to free times</Text></Pressable>
-      {isAdmin && <Approvals onChanged={loadSalon} />}
+      <Pressable onPress={onBack} hitSlop={10} style={{ alignSelf: 'flex-start' }}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>{backLabel}</Text></Pressable>
+      {isAdmin && !salonId && <Approvals onChanged={loadSalon} />}
+      {salonId && <Text style={{ color: t.gold, fontWeight: '800', fontSize: 12, letterSpacing: 1 }}>ADMIN · EDITING THIS SALON</Text>}
       <View style={{ gap: 4 }}>
         <H1>{salon.name}</H1>
         <Muted>{CATS.find((c) => c[0] === salon.category)?.[1]} · {salon.city} · {salon.chairs} chair{salon.chairs > 1 ? 's' : ''}</Muted>
@@ -56,13 +60,15 @@ export default function SalonHome({ userId, onBack }) {
         )}
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Chip label="My day" on={tab === 'day'} onPress={() => setTab('day')} />
+        <Chip label="Day" on={tab === 'day'} onPress={() => setTab('day')} />
         <Chip label="Prices" on={tab === 'prices'} onPress={() => setTab('prices')} />
         <Chip label="Hours" on={tab === 'hours'} onPress={() => setTab('hours')} />
+        <Chip label="Details" on={tab === 'details'} onPress={() => setTab('details')} />
       </View>
       {tab === 'day' && <DayView salon={salon} />}
       {tab === 'prices' && <PricesEditor salon={salon} onSaved={loadSalon} />}
       {tab === 'hours' && <HoursEditor salon={salon} onSaved={loadSalon} />}
+      {tab === 'details' && <DetailsEditor salon={salon} isAdmin={isAdmin} onSaved={loadSalon} onDeleted={onBack} />}
     </ScrollView>
   );
 }
@@ -404,5 +410,76 @@ export function Approvals({ onChanged }) {
         </View>
       ))}
     </Card>
+  );
+}
+
+// ---------- Salon details: name, type, city, address, chairs. Admin also shows/hides and removes. ----------
+function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
+  const t = useTheme();
+  const [f, setF] = useState({ name: salon.name, category: salon.category, city: salon.city, address: salon.address || '', chairs: salon.chairs, approved: salon.approved });
+  const [saving, setSaving] = useState(false);
+  const set = (patch) => setF((x) => ({ ...x, ...patch }));
+  const input = { height: 44, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg, color: t.text, paddingHorizontal: 12, fontSize: 15 };
+
+  async function save() {
+    if (!f.name.trim()) { notify('Name missing', 'Give the salon a name.'); return; }
+    setSaving(true);
+    const data = { name: f.name.trim(), category: f.category, city: f.city, address: f.address.trim(), chairs: f.chairs };
+    if (f.city !== salon.city) { const c = CITY_CENTRES[f.city]; if (c) { data.lat = c[0] + (Math.random() - 0.5) * 0.03; data.lng = c[1] + (Math.random() - 0.5) * 0.03; } }
+    if (isAdmin) data.approved = f.approved;
+    const { error } = await supabase.from('salons').update(data).eq('id', salon.id);
+    setSaving(false);
+    if (error) { notify('Couldn’t save', error.message); return; }
+    notify('Saved', 'Salon details are updated.');
+    onSaved();
+  }
+
+  async function remove() {
+    const ok = await confirmAsk('Delete this salon?', `${salon.name} and all its prices, hours, free times and bookings will be deleted. This can’t be undone.`, 'Delete');
+    if (!ok) return;
+    const { error } = await supabase.from('salons').delete().eq('id', salon.id);
+    if (error) { notify('Couldn’t delete', error.message); return; }
+    notify('Deleted', `${salon.name} is gone.`);
+    onDeleted?.();
+  }
+
+  return (
+    <View style={{ gap: 12 }}>
+      <Card style={{ gap: 10 }}>
+        <Muted>Salon name</Muted>
+        <TextInput value={f.name} onChangeText={(v) => set({ name: v })} style={input} />
+        <Muted>Type</Muted>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {CATS.map(([k, label]) => <Chip key={k} small label={label} on={f.category === k} onPress={() => set({ category: k })} />)}
+        </View>
+        <Muted>City</Muted>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {Object.keys(CITY_CENTRES).map((c) => <Chip key={c} small label={c} on={f.city === c} onPress={() => set({ city: c })} />)}
+        </View>
+        <Muted>Address</Muted>
+        <TextInput value={f.address} onChangeText={(v) => set({ address: v })} style={input} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Text style={{ flex: 1, color: t.text }}>Chairs working at the same time</Text>
+          <Pressable onPress={() => set({ chairs: Math.max(1, f.chairs - 1) })} style={stepBtn(t, f.chairs <= 1)}><Text style={{ color: t.text, fontSize: 20 }}>−</Text></Pressable>
+          <Text style={{ color: t.text, fontSize: 20, fontWeight: '700', minWidth: 24, textAlign: 'center' }}>{f.chairs}</Text>
+          <Pressable onPress={() => set({ chairs: Math.min(20, f.chairs + 1) })} style={stepBtn(t, f.chairs >= 20)}><Text style={{ color: t.text, fontSize: 20 }}>+</Text></Pressable>
+        </View>
+      </Card>
+      {isAdmin && (
+        <Card style={{ gap: 10, borderColor: t.gold }}>
+          <Text style={{ color: t.gold, fontWeight: '800', fontSize: 12, letterSpacing: 1 }}>ADMIN</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Text style={{ flex: 1, color: t.text }}>Visible to clients (approved)</Text>
+            <Switch value={!!f.approved} onValueChange={(v) => set({ approved: v })} trackColor={{ true: t.brand, false: t.line }} thumbColor="#FFFFFF" activeThumbColor="#FFFFFF" />
+          </View>
+        </Card>
+      )}
+      <Button label={saving ? 'Saving…' : 'Save details'} onPress={save} disabled={saving} />
+      {isAdmin && (
+        <Pressable onPress={remove} style={{ alignSelf: 'center', padding: 10 }}>
+          <Text style={{ color: '#C0392B', fontWeight: '700' }}>Delete salon</Text>
+        </Pressable>
+      )}
+    </View>
   );
 }
