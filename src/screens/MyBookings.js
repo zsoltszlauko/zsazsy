@@ -1,3 +1,4 @@
+import AddToCalendar from '../components/AddToCalendar';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { supabase } from '../lib/supabase';
@@ -58,6 +59,7 @@ export default function MyBookings({ userId, version, onChanged }) {
           <Text style={{ color: t.text, fontSize: 22, fontWeight: '700' }}>{fmtDay(b.starts_at, b.salons.timezone)}, {fmtTime(b.starts_at, b.salons.timezone)}</Text>
           <Text style={{ color: t.text, fontSize: 16, marginTop: 4 }}>{b.services.name} · {money(b.price_cents)}</Text>
           <Muted>{b.salons.name} · {b.salons.address}</Muted>
+          <View style={{ marginTop: 12 }}><AddToCalendar compact booking={{ id: b.id, start: b.starts_at, end: b.ends_at, service: b.services.name, salon: b.salons.name, address: b.salons.address, city: b.salons.city }} /></View>
           <Pressable onPress={() => cancel(b)} style={{ marginTop: 12, alignSelf: 'flex-start' }}>
             <Text style={{ color: t.brand, fontWeight: '700', fontSize: 15 }}>Can’t make it? Free up my slot</Text>
           </Pressable>

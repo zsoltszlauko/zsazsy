@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { fits, fmtDay, fmtRange, fmtTime, freeSlots, windowStarts } from '../lib/slots';
 import { money, useTheme } from '../lib/theme';
 import { Button, Muted } from './ui';
+import AddToCalendar from './AddToCalendar';
 import { NameFields, signInGuest } from './NameFields';
 
 // Booking in two taps: choose a service (and a time, if none was chosen), then confirm.
@@ -14,6 +15,7 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
   const [time, setTime] = useState(start);
   const [svc, setSvc] = useState(null);
   const [state, setState] = useState('pick'); // pick | saving | done
+  const [booked, setBooked] = useState(null);
   const [err, setErr] = useState(null);
   const [name, setName] = useState('');
   const [source, setSource] = useState(null);
@@ -41,12 +43,13 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
     if (!uid) {
       try { uid = await signInGuest(name, source); } catch (e) { setState('pick'); setErr(e.message); return; }
     }
-    const { error } = await supabase.from('bookings').insert({
+    const { data: made, error } = await supabase.from('bookings').insert({
       salon_id: salon.id, service_id: svc.id, client_id: uid,
       starts_at: time.toISOString(), ends_at: time.toISOString(), price_cents: 0,
       from_freed: !!opening,
-    });
+    }).select('id,starts_at,ends_at').single();
     if (error) { setState('pick'); setErr(error.message); return; }
+    setBooked(made);
     setState('done');
     onBooked?.();
   }
@@ -71,6 +74,8 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
           <View style={{ padding: 24, gap: 14, flex: 1, justifyContent: 'center' }}>
             <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 44, color: t.gold, fontWeight: '700', textAlign: 'center' }}>It’s a date, dahling.</Text>
             <Muted style={{ textAlign: 'center', fontSize: 16 }}>{svc.name} at {salon.name}, {fmtDay(time, tz)} at {fmtTime(time, tz)}. You’ll find it under My bookings.</Muted>
+            {booked && <Muted style={{ textAlign: 'center' }}>Add it to your calendar:</Muted>}
+            {booked && <AddToCalendar booking={{ id: booked.id, start: booked.starts_at, end: booked.ends_at, service: svc.name, salon: salon.name, address: salon.address, city: salon.city }} />}
             <Button label="Done" onPress={onClose} />
           </View>
         ) : (

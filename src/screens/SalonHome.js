@@ -7,6 +7,7 @@ import { DAYS } from '../lib/templates';
 import { Button, Card, Chip, ChipRow, H1, H2, Muted, confirmAsk, notify } from '../components/ui';
 import { CITY_CENTRES } from '../lib/templates';
 import SalonSignup from './SalonSignup';
+import SalonCalendar from '../components/SalonCalendar';
 
 const toMin = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 const hhmm = (t) => String(t).slice(0, 5);
@@ -59,15 +60,17 @@ export default function SalonHome({ userId, onBack, salonId, backLabel = '‹ Ba
           </View>
         )}
       </View>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Chip label="Day" on={tab === 'day'} onPress={() => setTab('day')} />
-        <Chip label="Prices" on={tab === 'prices'} onPress={() => setTab('prices')} />
-        <Chip label="Hours" on={tab === 'hours'} onPress={() => setTab('hours')} />
-        <Chip label="Details" on={tab === 'details'} onPress={() => setTab('details')} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Chip small label="Day" on={tab === 'day'} onPress={() => setTab('day')} />
+        <Chip small label="Prices" on={tab === 'prices'} onPress={() => setTab('prices')} />
+        <Chip small label="Hours" on={tab === 'hours'} onPress={() => setTab('hours')} />
+        <Chip small label="Calendar" on={tab === 'calendar'} onPress={() => setTab('calendar')} />
+        <Chip small label="Details" on={tab === 'details'} onPress={() => setTab('details')} />
       </View>
       {tab === 'day' && <DayView salon={salon} />}
       {tab === 'prices' && <PricesEditor salon={salon} onSaved={loadSalon} />}
       {tab === 'hours' && <HoursEditor salon={salon} onSaved={loadSalon} />}
+      {tab === 'calendar' && <SalonCalendar salon={salon} />}
       {tab === 'details' && <DetailsEditor salon={salon} isAdmin={isAdmin} onSaved={loadSalon} onDeleted={onBack} />}
     </ScrollView>
   );

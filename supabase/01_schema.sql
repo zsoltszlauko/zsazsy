@@ -351,3 +351,22 @@ create policy "own alert" on public.alerts for select using (user_id = auth.uid(
 create policy "add own alert" on public.alerts for insert with check (user_id = auth.uid());
 create policy "edit own alert" on public.alerts for update using (user_id = auth.uid() or is_admin()) with check (user_id = auth.uid() or is_admin());
 create policy "admin removes alert" on public.alerts for delete using (user_id = auth.uid() or is_admin());
+
+-- ============ Salon calendar feed (secret link per salon, served by the salon-calendar edge function) ============
+create table public.salon_secrets (
+  salon_id        uuid primary key references public.salons(id) on delete cascade,
+  calendar_token  text not null unique default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+);
+alter table public.salon_secrets enable row level security;
+create policy "owner reads own secret" on public.salon_secrets for select using (owns_salon(salon_id) or is_admin());
+create policy "owner adds own secret" on public.salon_secrets for insert with check (owns_salon(salon_id) or is_admin());
+create policy "owner renews own secret" on public.salon_secrets for update using (owns_salon(salon_id) or is_admin()) with check (owns_salon(salon_id) or is_admin());
+create function public.add_salon_secret() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into salon_secrets (salon_id) values (new.id) on conflict do nothing;
+  return new;
+end $$;
+revoke execute on function public.add_salon_secret() from public, anon, authenticated;
+create trigger salons_add_secret after insert on public.salons
+  for each row execute function public.add_salon_secret();
