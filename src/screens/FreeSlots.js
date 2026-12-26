@@ -10,18 +10,22 @@ import { CATCOL, CATS, money, useTheme } from '../lib/theme';
 import { freeSlots, fmtDay, fmtRange, fmtTime } from '../lib/slots';
 import { DEMO, rating } from '../lib/useData';
 import FirstDibs from '../components/FirstDibs';
+import { joinNames, regionFor, useCities } from '../lib/cities';
 import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
 
-const CITIES = ['Frisco', 'McKinney', 'Plano'];
-const REGION = { latitude: 33.105, longitude: -96.74, latitudeDelta: 0.24, longitudeDelta: 0.24 };
 
 export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
   const t = useTheme();
+  const cityList = useCities();
+  const CITIES = cityList.map((c) => c.name);
+  const names = joinNames(cityList);
   const { salons, busy, openings, loading, error, refresh } = data;
   const [day, setDay] = useState(0);
   const [cat, setCat] = useState('all');
   const [city, setCity] = useState('all');
   const [sel, setSel] = useState(null);
+  const shownCities = city === 'all' ? cityList : cityList.filter((c) => c.name === city);
+  const region = regionFor(shownCities);
   const scroll = useRef(null);
   const cardY = useRef({});
   const listY = useRef(0);
@@ -73,7 +77,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
           </View>
         </View>
         <H1>Free beauty times near you</H1>
-        <Muted>Freed-up appointments in Frisco, McKinney and Plano. Pick a time, book in two taps, dahling.{salons.length ? ` ${total} open ${day ? 'tomorrow' : 'today'}.` : ''}</Muted>
+        <Muted>Freed-up appointments in {names}. Pick a time, book in two taps, dahling.{salons.length ? ` ${total} open ${day ? 'tomorrow' : 'today'}.` : ''}</Muted>
       </View>
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
       {DEMO && (
@@ -85,7 +89,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 12 }}>
           <Card style={{ gap: 6 }}>
             <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 34, color: t.gold, fontWeight: '700' }}>Coming soon, dahling.</Text>
-            <Muted>We’re signing up the best salons in Frisco, McKinney and Plano right now. Be the first to grab their freed-up times.</Muted>
+            <Muted>We’re signing up the best salons in {names} right now. Be the first to grab their freed-up times.</Muted>
           </Card>
           <FirstDibs userId={userId} />
         </View>
@@ -132,7 +136,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
 
       <View style={[st.mapWrap, { borderColor: t.line, backgroundColor: t.bg2 }]}>
         {MapView && Marker ? (
-          <MapView style={StyleSheet.absoluteFill} initialRegion={REGION} showsPointsOfInterest={false}>
+          <MapView style={StyleSheet.absoluteFill} initialRegion={region} showsPointsOfInterest={false}>
             {visible.map((s) => (
               <Marker key={s.id} coordinate={{ latitude: s.lat, longitude: s.lng }} onPress={() => focus(s.id)} tracksViewChanges={false}>
                 <Pin n={slotsBySalon[s.id].length} cat={s.category} on={sel === s.id} />
@@ -140,7 +144,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
             ))}
           </MapView>
         ) : (
-          <SimpleMap salons={visible} counts={slotsBySalon} sel={sel} onPick={focus} t={t} />
+          <SimpleMap region={region} cityList={shownCities} salons={visible} counts={slotsBySalon} sel={sel} onPick={focus} t={t} />
         )}
       </View>
 
@@ -203,11 +207,11 @@ function Pin({ n, cat, on }) {
 }
 
 // Drawn map: city names and pins placed by their real coordinates.
-function SimpleMap({ salons, counts, sel, onPick, t }) {
+function SimpleMap({ region: REGION, cityList, salons, counts, sel, onPick, t }) {
   const [box, setBox] = useState(null);
   const lat0 = REGION.latitude + REGION.latitudeDelta / 2, lng0 = REGION.longitude - REGION.longitudeDelta / 2;
   const pos = (lat, lng) => box && ({ left: ((lng - lng0) / REGION.longitudeDelta) * box.w - 17, top: ((lat0 - lat) / REGION.latitudeDelta) * box.h - 17 });
-  const cities = [['Frisco', 33.11, -96.86], ['McKinney', 33.2, -96.69], ['Plano', 33.0, -96.79]];
+  const cities = cityList.map((c) => [c.name, c.lat, c.lng]);
   return (
     <View style={StyleSheet.absoluteFill} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {box && cities.map(([name, la, ln]) => (

@@ -370,3 +370,20 @@ end $$;
 revoke execute on function public.add_salon_secret() from public, anon, authenticated;
 create trigger salons_add_secret after insert on public.salons
   for each row execute function public.add_salon_secret();
+
+-- ============ Cities: the admin adds and switches them on or off from the app ============
+create table public.cities (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null unique check (length(name) between 2 and 60),
+  state      text not null default 'TX' check (length(state) between 2 and 30),
+  lat        double precision not null check (lat between -90 and 90),
+  lng        double precision not null check (lng between -180 and 180),
+  timezone   text not null default 'America/Chicago',
+  active     boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table public.cities enable row level security;
+create policy "see cities" on public.cities for select using (active or is_admin());
+create policy "admin manages cities" on public.cities for all using (is_admin()) with check (is_admin());
+insert into public.cities (name, state, lat, lng) values
+  ('Frisco', 'TX', 33.1507, -96.8236), ('McKinney', 'TX', 33.1976, -96.6153), ('Plano', 'TX', 33.0198, -96.6989);

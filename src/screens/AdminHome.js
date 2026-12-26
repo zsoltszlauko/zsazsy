@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { CATS, SOURCES, money, useTheme } from '../lib/theme';
 import { Button, Card, Chip, H1, H2, Muted, confirmAsk, notify } from '../components/ui';
 import { Approvals } from './SalonHome';
+import { TIMEZONES, lookUpCity, reloadCities, useCities } from '../lib/cities';
 
 const FOUNDING_SPOTS = 13;
 const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1);
@@ -198,6 +199,8 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
         })}
       </Card>
 
+      <CitiesAdmin salons={salons} />
+
       <Card style={{ gap: 12 }}>
         <H2>Settings</H2>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -236,5 +239,74 @@ function Stat({ label, value }) {
       <Text style={{ color: t.text, fontSize: 20, fontWeight: '700' }}>{value}</Text>
       <Text style={{ color: t.muted, fontSize: 12 }}>{label}</Text>
     </View>
+  );
+}
+
+// Cities: add a new one, or switch one on or off. Switched-off cities disappear from the app for everyone.
+function CitiesAdmin({ salons }) {
+  const t = useTheme();
+  const list = useCities(true);
+  const [name, setName] = useState('');
+  const [state, setState] = useState('TX');
+  const [tz, setTz] = useState('America/Chicago');
+  const [found, setFound] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const input = { height: 44, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg, color: t.text, paddingHorizontal: 12, fontSize: 15 };
+
+  async function find() {
+    if (!name.trim()) return;
+    setBusy(true); setFound(null);
+    try {
+      const r = await lookUpCity(name.trim(), state.trim());
+      if (!r) notify('Not found', 'Check the spelling of the city and the state.'); else setFound(r);
+    } catch (e) { notify('Couldn’t look it up', e.message); }
+    setBusy(false);
+  }
+  async function add() {
+    setBusy(true);
+    const { error } = await supabase.from('cities').insert({ name: name.trim(), state: state.trim().toUpperCase(), lat: found.lat, lng: found.lng, timezone: tz, active: true });
+    setBusy(false);
+    if (error) { notify('Couldn’t add', error.message); return; }
+    notify('City added', `${name.trim()} is now live in the app.`);
+    setName(''); setFound(null); reloadCities();
+  }
+  async function toggleCity(c, active) {
+    const { error } = await supabase.from('cities').update({ active }).eq('id', c.id);
+    if (error) notify('Couldn’t change', error.message); else reloadCities();
+  }
+
+  return (
+    <Card style={{ gap: 10 }}>
+      <H2>Cities</H2>
+      <Muted>Switch a city off and it disappears from the app. Its salons stay saved.</Muted>
+      {list.map((c) => {
+        const n = salons.filter((s) => s.city === c.name && !s.is_sample).length;
+        return (
+          <View key={c.id || c.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}>
+            <Text style={{ flex: 1, color: t.text }}>{c.name}, {c.state} <Text style={{ color: t.muted }}>· {TIMEZONES.find((z) => z[0] === c.timezone)?.[1] || c.timezone} · {n} salon{n === 1 ? '' : 's'}</Text></Text>
+            {c.id && <Switch value={!!c.active} onValueChange={(v) => toggleCity(c, v)} trackColor={{ true: t.brand, false: t.line }} thumbColor="#FFFFFF" activeThumbColor="#FFFFFF" />}
+          </View>
+        );
+      })}
+      <View style={{ height: 1, backgroundColor: t.line, marginVertical: 4 }} />
+      <Text style={{ color: t.text, fontWeight: '700' }}>Add a city</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <TextInput value={name} onChangeText={(v) => { setName(v); setFound(null); }} placeholder="City, e.g. Allen" placeholderTextColor={t.muted} style={[input, { flex: 1 }]} />
+        <TextInput value={state} onChangeText={(v) => { setState(v); setFound(null); }} placeholder="TX" placeholderTextColor={t.muted} autoCapitalize="characters" maxLength={2} style={[input, { width: 64, textAlign: 'center' }]} />
+      </View>
+      <Text style={{ color: t.muted, fontSize: 13 }}>Time zone</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {TIMEZONES.map(([k, l]) => <Chip key={k} small label={l} on={tz === k} onPress={() => setTz(k)} />)}
+      </View>
+      {found ? (
+        <>
+          <Muted>Found: {found.label}</Muted>
+          <Button label={busy ? 'Adding…' : `Add ${name.trim()}`} onPress={add} disabled={busy} />
+          <Text onPress={() => setFound(null)} style={{ color: t.muted, textAlign: 'center' }}>Not the right place? Change the name</Text>
+        </>
+      ) : (
+        <Button kind="secondary" label={busy ? 'Looking it up…' : 'Find on the map'} onPress={find} disabled={busy || !name.trim() || state.trim().length < 2} />
+      )}
+    </Card>
   );
 }

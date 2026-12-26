@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { CATS, useTheme } from '../lib/theme';
-import { CITY_CENTRES, DEFAULT_HOURS, SERVICE_TEMPLATES } from '../lib/templates';
+import { DEFAULT_HOURS, SERVICE_TEMPLATES } from '../lib/templates';
+import { cityByName, useCities } from '../lib/cities';
 import { Button, Card, Chip, H1, Muted } from '../components/ui';
 import { NameFields, signInGuest } from '../components/NameFields';
 
@@ -10,6 +11,7 @@ import { NameFields, signInGuest } from '../components/NameFields';
 // defaults and can be changed right away. Zsazsy approves the salon before clients see it.
 export default function SalonSignup({ userId, onDone }) {
   const t = useTheme();
+  const cityList = useCities();
   const [name, setName] = useState('');
   const [cat, setCat] = useState(null);
   const [city, setCity] = useState(null);
@@ -33,10 +35,11 @@ export default function SalonSignup({ userId, onDone }) {
     if (!uid) {
       try { uid = await signInGuest(you, source); } catch (e) { setBusy(false); setErr(e.message); return; }
     }
-    const [lat, lng] = CITY_CENTRES[city];
+    const c = cityByName(cityList, city) || cityList[0];
+    const lat = c.lat, lng = c.lng;
     const jitter = () => (Math.random() - 0.5) * 0.02;
     const { data: salon, error } = await supabase.from('salons').insert({
-      owner_id: uid, name: name.trim(), category: cat, city, address: address.trim() || city + ', TX',
+      owner_id: uid, name: name.trim(), category: cat, city, address: address.trim() || `${city}, ${c.state}`, timezone: c.timezone,
       lat: lat + jitter(), lng: lng + jitter(), chairs,
     }).select('id').single();
     if (error) { setBusy(false); setErr(error.message); return; }
@@ -77,7 +80,7 @@ export default function SalonSignup({ userId, onDone }) {
         <View style={{ gap: 8 }}>
           <Text style={label}>City</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {Object.keys(CITY_CENTRES).map((c) => <Chip key={c} small label={c} on={city === c} onPress={() => setCity(c)} />)}
+            {cityList.map((x) => x.name).map((c) => <Chip key={c} small label={c} on={city === c} onPress={() => setCity(c)} />)}
           </View>
         </View>
         <View style={{ gap: 8 }}>

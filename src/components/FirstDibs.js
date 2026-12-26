@@ -4,8 +4,8 @@ import { supabase } from '../lib/supabase';
 import { CATS, useTheme } from '../lib/theme';
 import { Button, Card, Chip, H2, Muted, notify } from './ui';
 import { NameFields, signInGuest } from './NameFields';
+import { useCities } from '../lib/cities';
 
-const CITIES = ['Frisco', 'McKinney', 'Plano'];
 const TIMES = [['school', 'School hours'], ['morning', 'Mornings'], ['evening', 'Evenings'], ['weekend', 'Weekends']];
 const toggle = (arr, k) => (arr.includes(k) ? arr.filter((x) => x !== k) : [...arr, k]);
 
@@ -13,6 +13,7 @@ const toggle = (arr, k) => (arr.includes(k) ? arr.filter((x) => x !== k) : [...a
 // We tell her when a matching time frees up.
 export default function FirstDibs({ userId, title = 'Get first dibs, dahling', intro }) {
   const t = useTheme();
+  const CITIES = useCities().map((c) => c.name);
   const [email, setEmail] = useState('');
   const [cats, setCats] = useState([]);
   const [cities, setCities] = useState([]);

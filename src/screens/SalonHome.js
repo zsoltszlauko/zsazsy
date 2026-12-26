@@ -5,7 +5,7 @@ import { fmtRange, fmtTime, localDay, zonedTime } from '../lib/slots';
 import { CATS, money, useTheme } from '../lib/theme';
 import { DAYS } from '../lib/templates';
 import { Button, Card, Chip, ChipRow, H1, H2, Muted, confirmAsk, notify } from '../components/ui';
-import { CITY_CENTRES } from '../lib/templates';
+import { cityByName, useCities } from '../lib/cities';
 import SalonSignup from './SalonSignup';
 import SalonCalendar from '../components/SalonCalendar';
 
@@ -420,6 +420,7 @@ export function Approvals({ onChanged }) {
 // ---------- Salon details: name, type, city, address, chairs. Admin also shows/hides and removes. ----------
 function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
   const t = useTheme();
+  const cityList = useCities();
   const [f, setF] = useState({ name: salon.name, category: salon.category, city: salon.city, address: salon.address || '', chairs: salon.chairs, approved: salon.approved });
   const [saving, setSaving] = useState(false);
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
@@ -429,7 +430,7 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
     if (!f.name.trim()) { notify('Name missing', 'Give the salon a name.'); return; }
     setSaving(true);
     const data = { name: f.name.trim(), category: f.category, city: f.city, address: f.address.trim(), chairs: f.chairs };
-    if (f.city !== salon.city) { const c = CITY_CENTRES[f.city]; if (c) { data.lat = c[0] + (Math.random() - 0.5) * 0.03; data.lng = c[1] + (Math.random() - 0.5) * 0.03; } }
+    if (f.city !== salon.city) { const c = cityByName(cityList, f.city); if (c) { data.lat = c.lat + (Math.random() - 0.5) * 0.03; data.lng = c.lng + (Math.random() - 0.5) * 0.03; data.timezone = c.timezone; } }
     if (isAdmin) data.approved = f.approved;
     const { error } = await supabase.from('salons').update(data).eq('id', salon.id);
     setSaving(false);
@@ -458,7 +459,7 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
         </View>
         <Muted>City</Muted>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {Object.keys(CITY_CENTRES).map((c) => <Chip key={c} small label={c} on={f.city === c} onPress={() => set({ city: c })} />)}
+          {cityList.map((x) => x.name).map((c) => <Chip key={c} small label={c} on={f.city === c} onPress={() => set({ city: c })} />)}
         </View>
         <Muted>Address</Muted>
         <TextInput value={f.address} onChangeText={(v) => set({ address: v })} style={input} />
