@@ -10,7 +10,7 @@ import SalonSignup from './SalonSignup';
 const toMin = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 const hhmm = (t) => String(t).slice(0, 5);
 
-export default function SalonHome({ userId }) {
+export default function SalonHome({ userId, onBack }) {
   const t = useTheme();
   const [salon, setSalon] = useState(undefined); // undefined = loading, null = none yet
   const [isAdmin, setIsAdmin] = useState(false);
@@ -32,7 +32,10 @@ export default function SalonHome({ userId }) {
   if (!salon) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
-        {isAdmin && <View style={{ padding: 20, paddingBottom: 0 }}><Approvals /></View>}
+        <View style={{ padding: 20, paddingBottom: 0, gap: 12 }}>
+          <Pressable onPress={onBack} hitSlop={10} style={{ alignSelf: 'flex-start' }}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>‹ Back to free times</Text></Pressable>
+          {isAdmin && <Approvals />}
+        </View>
         <SalonSignup userId={userId} onDone={loadSalon} />
       </View>
     );
@@ -41,6 +44,7 @@ export default function SalonHome({ userId }) {
   return (
     <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 60 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={loadSalon} tintColor={t.brand} />}>
+      <Pressable onPress={onBack} hitSlop={10} style={{ alignSelf: 'flex-start' }}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>‹ Back to free times</Text></Pressable>
       {isAdmin && <Approvals onChanged={loadSalon} />}
       <View style={{ gap: 4 }}>
         <H1>{salon.name}</H1>

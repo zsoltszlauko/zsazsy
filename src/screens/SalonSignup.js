@@ -45,7 +45,7 @@ export default function SalonSignup({ userId, onDone }) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
         <H1>For salons</H1>
         <Card style={{ gap: 6 }}>
           <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>Fill your empty chairs</Text>

@@ -14,7 +14,7 @@ import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
 const CITIES = ['Frisco', 'McKinney', 'Plano'];
 const REGION = { latitude: 33.105, longitude: -96.74, latitudeDelta: 0.24, longitudeDelta: 0.24 };
 
-export default function FreeSlots({ data, onBook }) {
+export default function FreeSlots({ data, onBook, onSalons }) {
   const t = useTheme();
   const { salons, busy, openings, loading, error, refresh } = data;
   const [day, setDay] = useState(0);
@@ -57,7 +57,13 @@ export default function FreeSlots({ data, onBook }) {
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={t.brand} />}
     >
       <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 4 }}>
-        <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 36, color: t.gold, fontWeight: '700' }}>Zsazsy</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 36, color: t.gold, fontWeight: '700' }}>Zsazsy</Text>
+          <Pressable onPress={onSalons} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, borderRadius: 18, paddingHorizontal: 12, height: 36, opacity: pressed ? 0.7 : 1 })}>
+            <Text style={{ color: t.brand, fontSize: 14 }}>✂︎</Text>
+            <Text style={{ color: t.text, fontSize: 14, fontWeight: '600' }}>For salons</Text>
+          </Pressable>
+        </View>
         <H1>Free beauty times near you</H1>
         <Muted>Freed-up appointments in Frisco, McKinney and Plano. Pick a time, book in two taps. {total} open {day ? 'tomorrow' : 'today'}.</Muted>
       </View>

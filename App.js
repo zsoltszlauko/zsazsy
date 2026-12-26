@@ -50,12 +50,12 @@ function Main({ userId }) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }}>
       <View style={{ flex: 1 }}>
-        {tab === 'slots' && <FreeSlots data={data} onBook={(salon, start, opening) => setBooking({ salon, start, opening })} />}
+        {tab === 'slots' && <FreeSlots data={data} onBook={(salon, start, opening) => setBooking({ salon, start, opening })} onSalons={() => setTab('salon')} />}
         {tab === 'mine' && <MyBookings userId={userId} version={version} onChanged={changed} />}
-        {tab === 'salon' && <SalonHome userId={userId} />}
+        {tab === 'salon' && <SalonHome userId={userId} onBack={() => { setTab('slots'); data.refresh(); }} />}
       </View>
       <SafeAreaView edges={['bottom']} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: t.line, backgroundColor: t.card }}>
-        {[['slots', 'Free times', '◷'], ['mine', 'My bookings', '♡'], ['salon', 'For salons', '✂︎']].map(([k, label, icon]) => (
+        {[['slots', 'Free times', '◷'], ['mine', 'My bookings', '♡']].map(([k, label, icon]) => (
           <Pressable key={k} onPress={() => { setTab(k); if (k === 'slots') data.refresh(); }} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
             style={{ flex: 1, alignItems: 'center', paddingVertical: 8, gap: 2 }}>
             <Text style={{ fontSize: 22, color: tab === k ? t.brand : t.muted }}>{icon}</Text>
