@@ -49,7 +49,7 @@ export default function SalonSignup({ userId, onDone }) {
         <H1>For salons</H1>
         <Card style={{ gap: 6 }}>
           <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>Fill your empty chairs</Text>
-          <Muted>When a client cancels, Zsazsy offers the time to moms nearby in seconds. You can also post a last-minute opening with one tap. Free while we launch in Frisco, McKinney and Plano.</Muted>
+          <Muted>When a client cancels, Zsazsy offers the time to moms nearby in seconds. You can also post a last-minute opening with one tap. Free for your first 3 months. Founding salons then pay $19/month, locked in for life (regular $25). No commission, no contract.</Muted>
         </Card>
 
         <View style={{ gap: 8 }}>
