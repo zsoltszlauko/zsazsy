@@ -20,8 +20,15 @@
       "package": "com.zsazsy.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Zsazsy",
+      "themeColor": "#140A0C",
+      "backgroundColor": "#FBF5F2"
     },
-    "scheme": "zsazsy"
+    "scheme": "zsazsy",
+    "experiments": {
+      "baseUrl": "/zsazsy"
+    }
   }
 }
