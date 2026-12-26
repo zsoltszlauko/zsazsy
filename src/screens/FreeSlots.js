@@ -175,11 +175,11 @@ function SimpleMap({ salons, counts, sel, onPick, t }) {
   const [box, setBox] = useState(null);
   const lat0 = REGION.latitude + REGION.latitudeDelta / 2, lng0 = REGION.longitude - REGION.longitudeDelta / 2;
   const pos = (lat, lng) => box && ({ left: ((lng - lng0) / REGION.longitudeDelta) * box.w - 17, top: ((lat0 - lat) / REGION.latitudeDelta) * box.h - 17 });
-  const cities = [['Frisco', 33.125, -96.885], ['McKinney', 33.222, -96.715], ['Plano', 32.998, -96.8]];
+  const cities = [['Frisco', 33.11, -96.86], ['McKinney', 33.2, -96.69], ['Plano', 33.0, -96.79]];
   return (
     <View style={StyleSheet.absoluteFill} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {box && cities.map(([name, la, ln]) => (
-        <Text key={name} style={{ position: 'absolute', ...pos(la, ln), color: t.muted, fontSize: 20, fontStyle: 'italic', fontFamily: 'Georgia' }}>{name}</Text>
+        <Text key={name} style={{ position: 'absolute', left: Math.min(Math.max(pos(la, ln).left, 8), box.w - 110), top: Math.min(Math.max(pos(la, ln).top, 6), box.h - 30), color: t.muted, fontSize: 20, fontStyle: 'italic', fontFamily: 'Georgia' }}>{name}</Text>
       ))}
       {box && salons.map((s) => (
         <Pressable key={s.id} onPress={() => onPick(s.id)} style={{ position: 'absolute', ...pos(s.lat, s.lng) }} hitSlop={6}>
