@@ -175,7 +175,7 @@ function SimpleMap({ salons, counts, sel, onPick, t }) {
   const [box, setBox] = useState(null);
   const lat0 = REGION.latitude + REGION.latitudeDelta / 2, lng0 = REGION.longitude - REGION.longitudeDelta / 2;
   const pos = (lat, lng) => box && ({ left: ((lng - lng0) / REGION.longitudeDelta) * box.w - 17, top: ((lat0 - lat) / REGION.latitudeDelta) * box.h - 17 });
-  const cities = [['Frisco', 33.155, -96.835], ['McKinney', 33.2, -96.66], ['Plano', 33.02, -96.73]];
+  const cities = [['Frisco', 33.125, -96.885], ['McKinney', 33.222, -96.715], ['Plano', 32.998, -96.8]];
   return (
     <View style={StyleSheet.absoluteFill} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {box && cities.map(([name, la, ln]) => (

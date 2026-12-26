@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { fmtDay, fmtTime } from '../lib/slots';
 import { money, useTheme } from '../lib/theme';
-import { Card, H1, H2, Muted } from '../components/ui';
+import { Card, H1, H2, Muted, confirmAsk, notify } from '../components/ui';
 
 export default function MyBookings({ userId, version, onChanged }) {
   const t = useTheme();
@@ -23,26 +23,21 @@ export default function MyBookings({ userId, version, onChanged }) {
 
   useEffect(() => { load(); }, [load, version]);
 
-  function cancel(b) {
-    Alert.alert(
+  async function cancel(b) {
+    const ok = await confirmAsk(
       'Free up this time?',
       `${b.services.name} at ${b.salons.name}, ${fmtDay(b.starts_at, b.salons.timezone)} ${fmtTime(b.starts_at, b.salons.timezone)}. Someone else can grab it right away.`,
-      [
-        { text: 'Keep it', style: 'cancel' },
-        {
-          text: 'Free it up', style: 'destructive', onPress: async () => {
-            const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', b.id);
-            if (error) Alert.alert('Couldn’t cancel', error.message);
-            load(); onChanged?.();
-          },
-        },
-      ],
+      'Free it up', 'Keep it',
     );
+    if (!ok) return;
+    const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', b.id);
+    if (error) notify('Couldn’t cancel', error.message);
+    load(); onChanged?.();
   }
 
   async function rate(b, stars) {
     const { error } = await supabase.from('reviews').insert({ booking_id: b.id, salon_id: b.salon_id, client_id: userId, rating: stars });
-    if (error) Alert.alert('Couldn’t save', error.message);
+    if (error) notify('Couldn’t save', error.message);
     load(); onChanged?.();
   }
 

@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../lib/theme';
 
 export function Chip({ label, on, onPress, small }) {
@@ -74,3 +74,17 @@ const s = StyleSheet.create({
   h1: { fontSize: 32, fontWeight: '600', fontFamily: 'Georgia', letterSpacing: -0.5 },
   h2: { fontSize: 22, fontWeight: '700', fontFamily: 'Georgia' },
 });
+
+// Yes/no question that works on iPhone, Android and in the browser.
+export function confirmAsk(title, message, okText, cancelText = 'Cancel') {
+  if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n\n${message}`));
+  return new Promise((resolve) => Alert.alert(title, message, [
+    { text: cancelText, style: 'cancel', onPress: () => resolve(false) },
+    { text: okText, style: 'destructive', onPress: () => resolve(true) },
+  ], { cancelable: true, onDismiss: () => resolve(false) }));
+}
+
+export function notify(title, message) {
+  if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`);
+  else Alert.alert(title, message);
+}
