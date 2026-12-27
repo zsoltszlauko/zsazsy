@@ -8,6 +8,7 @@ import { Button, Card, Chip, ChipRow, H1, H2, Muted, confirmAsk, notify } from '
 import { cityByName, useCities } from '../lib/cities';
 import { FREE_MONTHS, PRICES } from '../lib/pricing';
 import SalonSignup from './SalonSignup';
+import BrandBar from '../components/BrandBar';
 import SalonCalendar from '../components/SalonCalendar';
 import SalonBilling from '../components/SalonBilling';
 import { billingState } from '../lib/billing';
@@ -39,10 +40,8 @@ export default function SalonHome({ userId, onBack, salonId, backLabel = '‹ Ba
   if (!salon) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg }}>
-        <View style={{ padding: 20, paddingBottom: 0, gap: 12 }}>
-          <Pressable onPress={onBack} hitSlop={10} style={{ alignSelf: 'flex-start' }}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>{backLabel}</Text></Pressable>
-          {isAdmin && <Approvals />}
-        </View>
+        <BrandBar onBack={onBack} backLabel={backLabel} />
+        {isAdmin && <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><Approvals /></View>}
         <SalonSignup userId={userId} onDone={loadSalon} />
       </View>
     );

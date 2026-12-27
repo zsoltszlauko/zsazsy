@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { CATS, useTheme } from '../lib/theme';
 import { DEFAULT_HOURS, SERVICE_TEMPLATES } from '../lib/templates';
@@ -12,6 +12,7 @@ import { NameFields, signInGuest } from '../components/NameFields';
 // defaults and can be changed right away. Zsazsy approves the salon before clients see it.
 export default function SalonSignup({ userId, onDone }) {
   const t = useTheme();
+  const wide = useWindowDimensions().width >= 720;
   const cityList = useCities();
   const [name, setName] = useState('');
   const [cat, setCat] = useState(null);
@@ -57,17 +58,43 @@ export default function SalonSignup({ userId, onDone }) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-        <H1>For salons</H1>
-        <Card style={{ gap: 6 }}>
-          <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>An empty chair? Never, dahling.</Text>
-          <Muted>When a client cancels, Zsazsy offers the time to moms nearby in seconds. You can also post a last-minute opening with one tap. Free for your first {FREE_MONTHS} months. The first {FOUNDING_SPOTS} salons become founding salons and then pay ${PRICES.founding.monthly}/month, locked in for life. Everyone else pays ${PRICES.regular.monthly}/month. Pay yearly and get 2 months free. Prices plus tax. No commission, no contract.</Muted>
-          {spotsLeft != null && (
-            <Text style={{ color: t.brand, fontWeight: '700', marginTop: 4 }}>
-              {spotsLeft > 0 ? `${spotsLeft} of ${FOUNDING_SPOTS} founding spots left` : `Founding spots are taken · $${PRICES.regular.monthly}/month after ${FREE_MONTHS} free months`}
-            </Text>
-          )}
-        </Card>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 16, paddingBottom: 60, width: '100%', maxWidth: 1100, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+        <View style={{ gap: 6, marginTop: 4 }}>
+          <Text style={{ color: t.brand, fontSize: 13, fontWeight: '800', letterSpacing: 2 }}>FOR SALONS</Text>
+          <Text style={{ fontFamily: 'Snell Roundhand', fontSize: wide ? 40 : 30, color: t.gold, fontWeight: '700' }}>An empty chair? Never, <Text style={{ fontStyle: 'italic' }}>dahling.</Text></Text>
+          <Text style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>Turn cancellations into bookings — moms nearby grab your freed-up times in seconds.</Text>
+        </View>
+
+        <View style={{ flexDirection: wide ? 'row' : 'column', gap: 12 }}>
+          {[
+            ['💺', 'Fill cancellations in seconds', 'A client cancels? The time goes straight to moms nearby who are free right then.'],
+            ['📲', 'One-tap last-minute openings', 'Slow afternoon? Post an opening, add a discount if you like, and watch it fill.'],
+            ['💸', 'No commission. No contract.', 'One flat monthly price. Every dollar from your clients stays yours.'],
+          ].map(([icon, title, body]) => (
+            <Card key={title} style={{ flex: wide ? 1 : undefined, gap: 6 }}>
+              <Text style={{ fontSize: 26 }}>{icon}</Text>
+              <Text style={{ color: t.text, fontSize: 16, fontWeight: '700' }}>{title}</Text>
+              <Muted>{body}</Muted>
+            </Card>
+          ))}
+        </View>
+
+        <View style={{ borderRadius: 18, borderWidth: 2, borderColor: t.gold, backgroundColor: t.card, padding: 18, gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <Text style={{ fontFamily: 'Georgia', fontSize: 20, fontWeight: '700', color: t.text }}>Founding salon</Text>
+            {spotsLeft != null && (
+              <View style={{ backgroundColor: spotsLeft > 0 ? t.brand : t.muted, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 }}>
+                <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>{spotsLeft > 0 ? `Only ${spotsLeft} of ${FOUNDING_SPOTS} spots left` : 'All founding spots taken'}</Text>
+              </View>
+            )}
+          </View>
+          <Text style={{ color: t.text, fontSize: 17 }}>
+            <Text style={{ fontWeight: '800', color: t.gold }}>{FREE_MONTHS} months free</Text>, then <Text style={{ fontWeight: '800', color: t.brand }}>${PRICES.founding.monthly}/month for life</Text> <Text style={{ color: t.muted, fontSize: 14 }}>+ tax</Text>
+          </Text>
+          <Muted>The first {FOUNDING_SPOTS} salons lock in this price forever. After that it’s ${PRICES.regular.monthly}/month. Pay yearly and get 2 months free.</Muted>
+        </View>
+
+        <Text style={{ fontFamily: 'Georgia', fontSize: 22, fontWeight: '700', color: t.text, marginTop: 8 }}>Add your salon</Text>
 
         <View style={{ gap: 8 }}>
           <Text style={label}>Salon name</Text>
