@@ -7,7 +7,7 @@ import { Approvals } from './SalonHome';
 import { TIMEZONES, lookUpCity, reloadCities, useCities } from '../lib/cities';
 
 import { FOUNDING_SPOTS, PRICES } from '../lib/pricing';
-import { billingState } from '../lib/billing';
+import { billingState, priceAmount, zelleMemo } from '../lib/billing';
 const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1);
 const isoDay = (d) => d.toISOString().slice(0, 10);
 
@@ -31,7 +31,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
     const [p, b, s, a, st] = await Promise.all([
       supabase.from('profiles').select('id,name,source,role,created_at').order('created_at', { ascending: false }),
       supabase.from('bookings').select('id,client_id,salon_id,status,price_cents,from_freed,created_at,starts_at'),
-      supabase.from('salons').select('id,name,category,city,approved,is_sample,billing,created_at,approved_at,trial_ends_at,is_founding,sub_status,paid_until,canceled_at,stripe_subscription_id').order('created_at'),
+      supabase.from('salons').select('id,name,category,city,approved,is_sample,billing,created_at,approved_at,trial_ends_at,is_founding,sub_status,paid_until,canceled_at,stripe_subscription_id,pay_method').order('created_at'),
       supabase.from('ad_spend').select('*').eq('month', m),
       supabase.from('settings').select('*'),
     ]);
@@ -164,6 +164,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
       </Card>
 
       <SubscriptionStats salons={realSalons.filter((s) => s.approved)} />
+      <ZellePayments salons={realSalons.filter((s) => s.approved && s.pay_method === 'zelle')} onChanged={load} />
 
       <Card style={{ gap: 8 }}>
         <H2>Salons</H2>
@@ -356,6 +357,45 @@ function SubscriptionStats({ salons }) {
       ))}
       {didntBuy.length > 0 && <Muted style={{ fontSize: 13 }}>Didn’t buy: {didntBuy.map((x) => x.s.name).join(', ')}. They’re hidden from moms. A friendly call or one more free month often wins them back.</Muted>}
       {!salons.length && <Muted>No approved real salons yet.</Muted>}
+    </Card>
+  );
+}
+
+// Salons paying by Zelle: when each is due, and one tap to record a payment that arrived.
+function ZellePayments({ salons, onChanged }) {
+  const t = useTheme();
+  if (!salons.length) return null;
+  const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const dueOf = (s) => Math.max(s.paid_until ? new Date(s.paid_until).getTime() : 0, new Date(s.trial_ends_at).getTime());
+  const rows = [...salons].sort((a, b) => dueOf(a) - dueOf(b));
+  async function markPaid(s) {
+    const yearly = s.billing === 'yearly';
+    const ok = await confirmAsk('Payment arrived?', `Record $${priceAmount(s)} from ${s.name} (memo ${zelleMemo(s)}). They’ll be paid for one more ${yearly ? 'year' : 'month'}.`, 'Yes, it arrived');
+    if (!ok) return;
+    const from = new Date(Math.max(dueOf(s), Date.now() - 5 * 86400e3));
+    if (yearly) from.setFullYear(from.getFullYear() + 1); else from.setMonth(from.getMonth() + 1);
+    const { error } = await supabase.from('salons').update({ sub_status: 'active', paid_until: from.toISOString(), canceled_at: null }).eq('id', s.id);
+    if (error) notify('Couldn’t save', error.message); else onChanged();
+  }
+  return (
+    <Card style={{ gap: 8 }}>
+      <H2>Zelle payments</H2>
+      <Muted>Check your bank for Zelle payments with these memo codes, then tap “Arrived”. A salon that hasn’t paid 5 days after its date is hidden from moms.</Muted>
+      {rows.map((s) => {
+        const b = billingState(s);
+        const late = b.phase === 'past_due' || b.phase === 'expired' || b.phase === 'canceled';
+        return (
+          <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: t.text, fontWeight: '700' }}>{s.name} <Text style={{ color: t.brand }}>{zelleMemo(s)}</Text></Text>
+              <Text style={{ color: late ? t.brand : t.muted, fontSize: 13 }}>${priceAmount(s)} {s.billing === 'yearly' ? 'yearly' : 'monthly'} · {late ? 'late since' : b.phase === 'trial' ? 'first due' : 'next due'} {fmt(dueOf(s))}</Text>
+            </View>
+            <Pressable onPress={() => markPaid(s)} style={({ pressed }) => ({ paddingHorizontal: 12, height: 34, borderRadius: 17, backgroundColor: t.brand, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>Arrived</Text>
+            </Pressable>
+          </View>
+        );
+      })}
     </Card>
   );
 }

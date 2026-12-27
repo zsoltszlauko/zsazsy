@@ -70,12 +70,12 @@ export default function SalonHome({ userId, onBack, salonId, backLabel = '‹ Ba
         <Chip small label="Calendar" on={tab === 'calendar'} onPress={() => setTab('calendar')} />
         <Chip small label="Details" on={tab === 'details'} onPress={() => setTab('details')} />
       </View>
-      {tab === 'day' && <SalonBilling compact salon={salon} />}
+      {tab === 'day' && <SalonBilling compact salon={salon} onChanged={loadSalon} />}
       {tab === 'day' && <DayView salon={salon} />}
       {tab === 'prices' && <PricesEditor salon={salon} onSaved={loadSalon} />}
       {tab === 'hours' && <HoursEditor salon={salon} onSaved={loadSalon} />}
       {tab === 'calendar' && <SalonCalendar salon={salon} />}
-      {tab === 'details' && <SalonBilling salon={salon} />}
+      {tab === 'details' && <SalonBilling salon={salon} onChanged={loadSalon} />}
       {tab === 'details' && <DetailsEditor salon={salon} isAdmin={isAdmin} onSaved={loadSalon} onDeleted={onBack} />}
     </ScrollView>
   );

@@ -1,48 +1,98 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
-import { billingState, openBilling, priceText } from '../lib/billing';
+import { Image, Platform, Pressable, Text, View } from 'react-native';
+import { supabase } from '../lib/supabase';
+import { ZELLE, billingState, openBilling, priceAmount, priceText, zelleMemo } from '../lib/billing';
 import { useTheme } from '../lib/theme';
 import { Button, Card, Muted, notify } from './ui';
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const QR = require('../../assets/zelle-qr.png');
 
-// The salon's own payment card: how long it's free, start automatic payment, or manage it.
-export default function SalonBilling({ salon, compact }) {
+// The salon's own payment card: how long it's free, and how it pays — automatically (bank account or card) or by Zelle.
+export default function SalonBilling({ salon, compact, onChanged }) {
   const t = useTheme();
   const [busy, setBusy] = useState(false);
+  const [choose, setChoose] = useState(false);
   const b = billingState(salon);
   if (b.phase === 'sample' || b.phase === 'waiting') return null;
-  if (compact && b.phase === 'active') return null;
-  if (compact && b.phase === 'trial' && (b.hasCard || b.daysLeft > 14)) return null;
+  const zelle = salon.pay_method === 'zelle';
+  const hasStripe = !zelle && (b.phase === 'active' || b.phase === 'past_due' || (b.phase === 'trial' && b.hasCard));
+  if (compact && (b.phase === 'active' || hasStripe || zelle) && b.phase !== 'past_due') return null;
+  if (compact && b.phase === 'trial' && b.daysLeft > 14) return null;
 
   async function go(action) {
     setBusy(true);
     try { await openBilling(action, salon.id); } catch (e) { notify('Payment', e.message); }
     setBusy(false);
   }
+  async function pickZelle() {
+    const { error } = await supabase.from('salons').update({ pay_method: 'zelle' }).eq('id', salon.id);
+    if (error) notify('Couldn’t change', error.message); else { setChoose(false); onChanged?.(); }
+  }
   const price = priceText(salon);
-  const lines = {
-    trial: b.hasCard
-      ? [`Free until ${fmt(salon.trial_ends_at)}`, `Your card is saved. ${price} + tax is charged automatically from then on.`]
-      : [`Free until ${fmt(salon.trial_ends_at)} · ${b.daysLeft} day${b.daysLeft === 1 ? '' : 's'} left`, `Add your card now and nothing is charged until then. After that ${price} + tax goes automatically, so you never drop off Zsazsy.`],
-    active: ['Your subscription is active', `${price} + tax, charged automatically${salon.paid_until ? ` · next on ${fmt(salon.paid_until)}` : ''}.`],
-    past_due: ['Your last payment didn’t go through', 'Please update your card so moms keep seeing your free times.'],
-    expired: ['Your free months have ended', `Moms can’t see your salon right now. Start your subscription (${price} + tax) to be back on Zsazsy right away.`],
-    canceled: ['Your subscription is canceled', `Moms can’t see your salon right now. Start again any time (${price} + tax).`],
+  const due = salon.paid_until && new Date(salon.paid_until) > new Date(salon.trial_ends_at) ? salon.paid_until : salon.trial_ends_at;
+  const head = {
+    trial: `Free until ${fmt(salon.trial_ends_at)} · ${b.daysLeft} day${b.daysLeft === 1 ? '' : 's'} left`,
+    active: zelle ? `Paid until ${fmt(salon.paid_until)}` : 'Your subscription is active',
+    past_due: zelle ? `Payment due since ${fmt(due)}` : 'Your last payment didn’t go through',
+    expired: 'Your free months have ended',
+    canceled: 'Your subscription has ended',
   }[b.phase];
   const warn = ['past_due', 'expired', 'canceled'].includes(b.phase);
-  const hasSub = b.phase === 'active' || b.phase === 'past_due' || (b.phase === 'trial' && b.hasCard);
+  const hidden = b.phase === 'expired' || b.phase === 'canceled';
 
-  return (
-    <Card style={{ gap: 8, borderColor: warn ? t.brand : t.gold }}>
-      <Text style={{ color: warn ? t.brand : t.text, fontWeight: '800', fontSize: 16 }}>{lines[0]}</Text>
-      <Muted>{lines[1]}</Muted>
-      <View style={{ marginTop: 4 }}>
-        {hasSub
-          ? <Button kind={b.phase === 'past_due' ? undefined : 'secondary'} label={busy ? 'Opening…' : b.phase === 'past_due' ? 'Update card' : 'Manage payment'} onPress={() => go('portal')} disabled={busy} />
-          : <Button label={busy ? 'Opening…' : b.phase === 'trial' ? 'Add card for automatic payment' : 'Start my subscription'} onPress={() => go('checkout')} disabled={busy} />}
+  // Already paying automatically through Stripe
+  if (hasStripe && !choose) {
+    return (
+      <Card style={{ gap: 8, borderColor: warn ? t.brand : t.gold }}>
+        <Text style={{ color: warn ? t.brand : t.text, fontWeight: '800', fontSize: 16 }}>{head}</Text>
+        <Muted>{b.phase === 'past_due' ? 'Please update your payment so moms keep seeing your free times.' : `${price} + tax, paid automatically${salon.paid_until && b.phase === 'active' ? ` · next on ${fmt(salon.paid_until)}` : b.phase === 'trial' ? ` from ${fmt(salon.trial_ends_at)}` : ''}.`}</Muted>
+        <Button kind={b.phase === 'past_due' ? undefined : 'secondary'} label={busy ? 'Opening…' : b.phase === 'past_due' ? 'Update payment' : 'Manage payment'} onPress={() => go('portal')} disabled={busy} />
+      </Card>
+    );
+  }
+
+  // Paying by Zelle
+  if (zelle && !choose) {
+    return (
+      <Card style={{ gap: 10, borderColor: warn ? t.brand : t.gold }}>
+        <Text style={{ color: warn ? t.brand : t.text, fontWeight: '800', fontSize: 16 }}>{head}</Text>
+        {hidden && <Muted>Moms can’t see your salon right now. Send your payment and you’re back as soon as we see it.</Muted>}
+        <Text style={{ color: t.text, fontSize: 15 }}>
+          Send <Text style={{ fontWeight: '800' }}>${priceAmount(salon)}</Text> {salon.billing === 'yearly' ? 'once a year' : 'each month'} by Zelle{b.phase === 'trial' ? `, first on ${fmt(salon.trial_ends_at)}` : ''}.
+        </Text>
+        <View style={{ alignItems: 'center', gap: 6, paddingVertical: 4 }}>
+          <Image source={QR} style={{ width: 180, height: 180, borderRadius: 8 }} accessibilityLabel="Zelle QR code" />
+          <Text style={{ color: t.text, fontWeight: '700' }}>{ZELLE.name}</Text>
+          <Text selectable style={{ color: t.text }}>{ZELLE.email}</Text>
+        </View>
+        <View style={{ backgroundColor: t.bg, borderRadius: 10, padding: 10, gap: 2 }}>
+          <Muted style={{ fontSize: 13 }}>Write this in the memo, so we know it’s you:</Muted>
+          <Text selectable style={{ color: t.brand, fontWeight: '800', fontSize: 18, letterSpacing: 1 }}>{zelleMemo(salon)}</Text>
+        </View>
+        <Muted style={{ fontSize: 13 }}>Tip: in your bank app, set this up as a recurring {salon.billing === 'yearly' ? 'yearly' : 'monthly'} Zelle payment, so you never have to think about it. Scan the code with your bank app, or send to the email above.</Muted>
+        <Pressable onPress={() => setChoose(true)}><Text style={{ color: t.brand, fontWeight: '700' }}>Switch to automatic payment</Text></Pressable>
+      </Card>
+    );
+  }
+
+  // Choose how to pay
+  const Option = ({ title, sub, tag, onPress }) => (
+    <Pressable onPress={onPress} disabled={busy} style={({ pressed }) => ({ padding: 14, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg, gap: 3, opacity: pressed || busy ? 0.7 : 1 })}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ color: t.text, fontWeight: '800', fontSize: 16 }}>{title}</Text>
+        {tag && <Text style={{ color: t.brand, fontWeight: '800', fontSize: 12 }}>{tag}</Text>}
       </View>
-      <Muted style={{ fontSize: 12 }}>Secure card payment by Stripe. Cancel any time.</Muted>
+      <Text style={{ color: t.muted, fontSize: 14 }}>{sub}</Text>
+    </Pressable>
+  );
+  return (
+    <Card style={{ gap: 10, borderColor: warn ? t.brand : t.gold }}>
+      <Text style={{ color: warn ? t.brand : t.text, fontWeight: '800', fontSize: 16 }}>{head}</Text>
+      <Muted>{hidden ? `Moms can’t see your salon right now. Pick how to pay ${price} + tax and you’re back right away.` : `After that it’s ${price} + tax. Pick how you’d like to pay. Nothing is charged before ${fmt(salon.trial_ends_at)}.`}</Muted>
+      <Option title="Automatic" tag="EASIEST" sub="From your bank account or card, every month by itself. Secure, by Stripe. Cancel any time." onPress={() => go('checkout')} />
+      <Option title="Zelle" tag="NO FEES" sub="Send it yourself each month, or set up a recurring Zelle payment in your bank app." onPress={pickZelle} />
+      {choose && <Pressable onPress={() => setChoose(false)}><Text style={{ color: t.muted, textAlign: 'center' }}>Keep my current payment</Text></Pressable>}
     </Card>
   );
 }

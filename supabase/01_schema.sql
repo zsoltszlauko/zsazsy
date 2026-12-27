@@ -430,3 +430,6 @@ create trigger salons_protect_billing before insert or update on public.salons f
 revoke execute on function public.salon_on_approve() from public, anon, authenticated;
 revoke execute on function public.salon_protect_billing() from public, anon, authenticated;
 -- Edge functions: billing (Stripe checkout + billing portal), stripe-webhook (status sync). Secrets: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SITE_URL.
+
+-- How the salon pays: automatically through Stripe (bank account or card), or by Zelle (admin marks each payment).
+alter table public.salons add column pay_method text not null default 'stripe' check (pay_method in ('stripe', 'zelle'));

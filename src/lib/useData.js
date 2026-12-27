@@ -21,7 +21,7 @@ export function useData() {
   const loadSalons = useCallback(async () => {
     const { data, error } = await supabase
       .from('salons')
-      .select('id,name,category,city,address,lat,lng,chairs,timezone,is_sample,approved,trial_ends_at,sub_status,paid_until,stripe_subscription_id,salon_hours(weekday,opens,closes),services(id,name,duration_min,price_cents,active),reviews(rating)')
+      .select('id,name,category,city,address,lat,lng,chairs,timezone,is_sample,approved,trial_ends_at,sub_status,paid_until,stripe_subscription_id,pay_method,salon_hours(weekday,opens,closes),services(id,name,duration_min,price_cents,active),reviews(rating)')
       .eq('approved', true)
       .order('name');
     if (error) throw error;
