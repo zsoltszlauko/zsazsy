@@ -12,6 +12,14 @@ import { DEMO, rating } from '../lib/useData';
 import FirstDibs from '../components/FirstDibs';
 import WebMap, { MapLegend } from '../components/WebMap';
 const WEB = Platform.OS === 'web';
+// Gold headline letters get a thin black outline (more elegant on both light and dark).
+if (WEB && typeof document !== 'undefined' && !document.getElementById('zs-gold')) {
+  const el = document.createElement('style');
+  el.id = 'zs-gold';
+  el.textContent = '[data-gold]{-webkit-text-stroke:2px #140A0C;paint-order:stroke fill;}';
+  document.head.appendChild(el);
+}
+const GOLD = WEB ? { dataSet: { gold: '1' } } : { style: undefined };
 import { joinNames, regionFor, useCities } from '../lib/cities';
 import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
 
@@ -78,7 +86,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       {!loading && !salons.length && (
         <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 12 }}>
           <Card style={{ gap: 6 }}>
-            <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 34, color: t.gold, fontWeight: '700' }}>Coming soon, dahling.</Text>
+            <Text {...GOLD} style={{ fontFamily: 'Snell Roundhand', fontSize: 34, color: t.gold, fontWeight: '700' }}>Coming soon, dahling.</Text>
             <Muted>We’re signing up the best salons in {names} right now. Be the first to grab their freed-up times.</Muted>
           </Card>
           {WEB && (
@@ -230,14 +238,14 @@ function Hero({ t, night, winW, names, line, freed, onAdmin, onSalons, onDibs })
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Image source={TEXAS} style={{ width: small ? 40 : 54, height: small ? 38 : 51 }} accessibilityLabel="Map of Texas with a kiss" />
-            <Text style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 28 : 36, color: '#D9B46A', fontWeight: '700' }}>Zsazsy</Text>
+            <Text {...GOLD} style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 28 : 36, color: '#D9B46A', fontWeight: '700' }}>Zsazsy</Text>
           </View>
           <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark />
         </View>
         <View style={{ flexDirection: 'row', minHeight: small ? 250 : 340 }}>
           <View style={{ flex: 1.15, paddingHorizontal: small ? 18 : 32, paddingVertical: 22, justifyContent: 'center', gap: small ? 8 : 12 }}>
             <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: small ? 16 : 22, color: '#F3E1DE' }}>Mama by day.</Text>
-            <Text style={{ fontFamily: SERIF, fontSize: small ? 34 : 56, lineHeight: small ? 38 : 60, color: '#D9B46A', fontWeight: '700' }}>Zsazsy{'\n'}by night.</Text>
+            <Text {...GOLD} style={{ fontFamily: SERIF, fontSize: small ? 34 : 56, lineHeight: small ? 38 : 60, color: '#D9B46A', fontWeight: '700' }}>Zsazsy{'\n'}by night.</Text>
             <Text style={{ fontSize: small ? 13 : 16, color: '#C9A9AE', lineHeight: small ? 19 : 24 }}>{line} Pick a time, book in two taps, dahling.</Text>
             <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ alignSelf: 'flex-start', backgroundColor: '#D9B46A', paddingHorizontal: small ? 16 : 24, paddingVertical: small ? 10 : 13, borderRadius: 26, marginTop: 4, opacity: pressed ? 0.85 : 1 })}>
               <Text style={{ color: '#1A0A0E', fontWeight: '700', fontSize: small ? 14 : 16 }}>Get first dibs, dahling</Text>
@@ -256,7 +264,7 @@ function Hero({ t, night, winW, names, line, freed, onAdmin, onSalons, onDibs })
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Image source={TEXAS} style={{ width: small ? 40 : 54, height: small ? 38 : 51 }} accessibilityLabel="Map of Texas with a kiss" />
-          <Text style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 30 : 40, color: '#B8893C', fontWeight: '700' }}>Zsazsy</Text>
+          <Text {...GOLD} style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 30 : 40, color: '#B8893C', fontWeight: '700' }}>Zsazsy</Text>
         </View>
         <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} />
       </View>
@@ -301,7 +309,7 @@ function Mama({ t, big }) {
       <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: 'rgba(26,15,17,0.5)' }}>
         <Text style={{ color: '#FBF1EE', fontSize: big ? 17 : 14, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
-        <Text style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: 'Snell Roundhand, Georgia' }}>Zsazsy by night.</Text>
+        <Text {...GOLD} style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: 'Snell Roundhand, Georgia' }}>Zsazsy by night.</Text>
       </View>
     </View>
   );
