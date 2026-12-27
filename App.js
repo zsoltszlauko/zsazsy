@@ -94,14 +94,18 @@ function Main({ userId }) {
         {tab === 'adminSalon' && <SalonHome key={adminSalon} userId={userId} salonId={adminSalon} backLabel="‹ Back to admin" onBack={() => setTab('admin')} />}
         {tab === 'salon' && <SalonHome userId={userId} onBack={() => { setTab('slots'); data.refresh(); }} />}
       </View>
-      <SafeAreaView edges={['bottom']} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: t.line, backgroundColor: t.card }}>
-        {[['slots', 'Free times', '◷'], ['mine', 'My bookings', '♡']].map(([k, label, icon]) => (
-          <Pressable key={k} onPress={() => { setTab(k); if (k === 'slots') data.refresh(); }} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
-            style={{ flex: 1, alignItems: 'center', paddingVertical: 8, gap: 2 }}>
-            <Text style={{ fontSize: 22, color: tab === k ? t.brand : t.muted }}>{icon}</Text>
-            <Text style={{ fontSize: 12, fontWeight: tab === k ? '700' : '500', color: tab === k ? t.brand : t.muted }}>{label}</Text>
-          </Pressable>
-        ))}
+      <SafeAreaView edges={['bottom']} style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderColor: t.gold, backgroundColor: t.card }}>
+        {[['slots', 'Free times', '◷'], ['mine', 'My bookings', '♡']].map(([k, label, icon]) => {
+          const on = tab === k;
+          return (
+            <Pressable key={k} onPress={() => { setTab(k); if (k === 'slots') data.refresh(); }} accessibilityRole="tab" accessibilityState={{ selected: on }}
+              style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 52, borderRadius: 26,
+                backgroundColor: on ? t.brand : t.bg, borderWidth: 1, borderColor: on ? t.brand : t.gold, opacity: pressed ? 0.85 : 1 })}>
+              <Text style={{ fontSize: 22, color: on ? '#fff' : t.brand }}>{icon}</Text>
+              <Text style={{ fontSize: 17, fontWeight: '700', color: on ? '#fff' : t.brand }}>{label}</Text>
+            </Pressable>
+          );
+        })}
       </SafeAreaView>
       <FreedPopup item={popup} onClose={() => setPopup(null)} onBook={() => { setBooking({ salon: popup.salon, start: null, opening: popup.opening }); setPopup(null); }} />
       {booking && (

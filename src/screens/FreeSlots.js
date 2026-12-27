@@ -66,9 +66,8 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Image source={require('../../assets/hat.png')} style={{ width: 46, height: 29, marginRight: 4, marginTop: -14, transform: [{ rotate: '-14deg' }] }} accessibilityLabel="Texas cowboy hat" />
+            <Image source={require('../../assets/texas-kiss.png')} style={{ width: 38, height: 47, marginRight: 8 }} accessibilityLabel="Texas with a kiss" />
             <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 36, color: t.gold, fontWeight: '700' }}>Zsazsy</Text>
-            <Image source={require('../../assets/kiss.png')} style={{ width: 34, height: 22, marginLeft: 6, marginTop: 4, transform: [{ rotate: '10deg' }] }} accessibilityLabel="Kiss" />
           </View>
           <View style={{ flexDirection: 'row', gap: 8 }}>
           {onAdmin && (
