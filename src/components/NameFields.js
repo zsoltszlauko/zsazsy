@@ -35,6 +35,10 @@ export function NameFields({ name, setName, source, setSource }) {
 export async function signInGuest(name, source) {
   const { data, error } = await supabase.auth.signInAnonymously();
   if (error) throw new Error(error.message);
-  await supabase.from('profiles').update({ name: name.trim(), source }).eq('id', data.user.id);
+  // A mom who came through a salon's shared link or QR code is counted for that salon.
+  let ref = null;
+  try { ref = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('ref') : null; } catch (e) {}
+  const src = source || (ref && /^[0-9a-f]{8}$/i.test(ref) ? `salon:${ref}` : null);
+  await supabase.from('profiles').update({ name: name.trim(), source: src }).eq('id', data.user.id);
   return data.user.id;
 }
