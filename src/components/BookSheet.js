@@ -82,7 +82,7 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
 
         {state === 'done' ? (
           <View style={{ padding: 24, gap: 14, flex: 1, justifyContent: 'center' }}>
-            <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 44, color: t.gold, fontWeight: '700', textAlign: 'center' }}>It’s a date, dahling.</Text>
+            <Text style={{ fontFamily: 'Georgia', letterSpacing: -0.5, fontSize: 44, color: t.gold, fontWeight: '700', textAlign: 'center' }}>It’s a date, dahling.</Text>
             <Muted style={{ textAlign: 'center', fontSize: 16 }}>{svc.name} at {salon.name}, {fmtDay(time, tz)} at {fmtTime(time, tz)}. You’ll find it under My bookings.</Muted>
             {booked && <Muted style={{ textAlign: 'center' }}>Add it to your calendar:</Muted>}
             {booked && <AddToCalendar booking={{ id: booked.id, start: booked.starts_at, end: booked.ends_at, service: svc.name, salon: salon.name, address: salon.address, city: salon.city }} />}

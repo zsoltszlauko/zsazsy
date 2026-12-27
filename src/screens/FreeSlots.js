@@ -83,7 +83,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 12 }}>
           <Card style={{ gap: 6, paddingRight: winW >= 640 ? 230 : undefined, minHeight: winW >= 640 ? 136 : undefined, justifyContent: 'center' }}>
             {winW >= 640 && <Image source={require('../../assets/flag.png')} style={{ position: 'absolute', right: 26, top: 12, width: 180, height: 99, transform: [{ rotate: '-4deg' }] }} accessibilityLabel="American flag" />}
-            <Text style={{ fontFamily: 'Snell Roundhand', fontSize: winW >= 640 ? 38 : 30, color: t.gold, fontWeight: '700' }}>Look hot. On your time, <Text style={{ fontStyle: 'italic' }}>dahling.</Text></Text>
+            <Text style={{ fontFamily: 'Georgia', letterSpacing: -0.5, fontSize: winW >= 640 ? 38 : 30, color: t.gold, fontWeight: '700' }}>Look hot. On your time, <Text style={{ fontStyle: 'italic' }}>dahling.</Text></Text>
             <Text style={{ fontSize: 16, color: t.text, fontWeight: '600' }}>Free beauty slots pop up, synced to your calendar. Tap, book, glow.</Text>
             <Muted>Launching soon in {names} — be the first to grab freed-up times.</Muted>
           </Card>
@@ -298,7 +298,7 @@ function Mama({ t, big }) {
       <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: 'rgba(26,15,17,0.5)' }}>
         <Text style={{ color: '#FBF1EE', fontSize: big ? 17 : 14, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
-        <Text style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: Platform.OS === 'web' ? 'Snell Roundhand, Georgia' : Platform.OS === 'ios' ? 'Snell Roundhand' : 'serif' }}>Zsazsy by night.</Text>
+        <Text style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: 'Georgia' }}>Zsazsy by night.</Text>
       </View>
     </View>
   );

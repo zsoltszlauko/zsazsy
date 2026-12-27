@@ -51,7 +51,7 @@ export default function FirstDibs({ userId, title = 'Get first dibs, dahling', i
   if (done) {
     return (
       <Card style={{ gap: 6, borderColor: t.gold }}>
-        <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 30, color: t.gold, fontWeight: '700' }}>You’re on the list, dahling.</Text>
+        <Text style={{ fontFamily: 'Georgia', letterSpacing: -0.5, fontSize: 30, color: t.gold, fontWeight: '700' }}>You’re on the list, dahling.</Text>
         <Muted>We’ll email {email} the moment a time that fits you frees up.</Muted>
         <Text onPress={() => setDone(false)} style={{ color: t.brand, fontWeight: '700', marginTop: 4 }}>Change what I’m looking for</Text>
       </Card>
