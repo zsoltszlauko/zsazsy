@@ -215,11 +215,13 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
 // Website: a smaller map with the winking Zsazsy mama beside it.
 function MapRow({ t, style, children }) {
   const { width } = useWindowDimensions();
-  const h = width < 560 ? 220 : 270;
+  const h = width < 560 ? 200 : 240;
   return (
     <View style={[{ flexDirection: 'row', gap: 12, margin: 20 }, style]}>
-      <View style={[st.mapWrapWeb, { flex: 1, margin: 0, borderColor: t.line }]}>{children(h)}</View>
-      <View style={[st.mapWrapWeb, { width: Math.round(h * 0.66), margin: 0, height: h, borderColor: t.line, backgroundColor: '#F0D6D4' }]}>
+      <View style={{ flex: 1, padding: 6, borderRadius: 24, borderWidth: 2, borderColor: t.gold, backgroundColor: t.card }}>
+        <View style={{ borderRadius: 18, overflow: 'hidden' }}>{children(h - 16)}</View>
+      </View>
+      <View style={[st.mapWrapWeb, { width: Math.round(h * 0.6), margin: 0, height: h, borderColor: t.gold, borderWidth: 2, backgroundColor: '#F0D6D4' }]}>
         <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: 'rgba(26,15,17,0.5)' }}>
           <Text style={{ color: '#FBF1EE', fontSize: width < 560 ? 11 : 13, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
