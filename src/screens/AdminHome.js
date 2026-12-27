@@ -105,7 +105,12 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
   return (
     <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 14, paddingBottom: 60 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={t.brand} />}>
-      <Pressable onPress={onBack} hitSlop={10} style={{ alignSelf: 'flex-start' }}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>‹ Back to free times</Text></Pressable>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Pressable onPress={onBack} hitSlop={10}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>‹ Back to free times</Text></Pressable>
+        <Pressable hitSlop={10} onPress={async () => { if (await confirmAsk('Sign out of admin?', 'You’ll leave the admin account on this device. To be admin here again, the admin role has to be given to the new account.', 'Sign out')) { await supabase.auth.signOut(); onBack(); } }}>
+          <Text style={{ color: t.muted, fontSize: 15, textDecorationLine: 'underline' }}>Sign out</Text>
+        </Pressable>
+      </View>
       <H1>Admin</H1>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <BigStat label="Registered salons" value={realSalons.length} sub={`${realSalons.filter((x) => x.is_founding).length} of ${FOUNDING_SPOTS} founding · ${liveReal.length} live`} />

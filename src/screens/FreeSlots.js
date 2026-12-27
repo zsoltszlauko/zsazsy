@@ -16,7 +16,8 @@ import WebMap, { MapLegend } from '../components/WebMap';
 const WEB = Platform.OS === 'web';
 
 import { joinNames, regionFor, useCities } from '../lib/cities';
-import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
+import { Card, Chip, ChipRow, H1, H2, Muted, confirmAsk } from '../components/ui';
+import { supabase } from '../lib/supabase';
 
 
 export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
@@ -68,7 +69,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       contentContainerStyle={{ paddingBottom: 40 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={t.brand} />}
     >
-      <Hero t={t} night={night} winW={winW} names={names} onAdmin={onAdmin} onSalons={onSalons}
+      <Hero t={t} night={night} winW={winW} names={names} onAdmin={onAdmin} onSalons={onSalons} userId={userId}
         onDibs={() => scroll.current?.scrollToEnd({ animated: true })}
         line={salons.length ? `${total} open ${day ? 'tomorrow' : 'today'} in ${names}.` : `Last-minute beauty slots in ${names}.`}
         freed={freed[0] && byId[freed[0].salon_id] ? { o: freed[0], s: byId[freed[0].salon_id] } : null} />
@@ -222,13 +223,27 @@ const MAMA = require('../../assets/mama.jpg');
 const TEXAS = require('../../assets/texas.png');
 const SERIF = 'Georgia';
 
-function TopButtons({ t, onAdmin, onSalons, dark }) {
+// Sign out of this phone or browser. Guest accounts can't be signed back into, so we say so first.
+async function signOutNow(admin) {
+  const ok = await confirmAsk('Sign out, dahling?',
+    admin ? 'You’ll leave the admin account on this device. To be admin here again, the admin role has to be given to the new account.'
+          : 'You’ll start fresh as a new guest on this device, and your current bookings and first-dibs picks won’t show here any more.',
+    'Sign out');
+  if (ok) await supabase.auth.signOut();
+}
+
+function TopButtons({ t, onAdmin, onSalons, dark, userId }) {
   const btn = { justifyContent: 'center', borderWidth: 1, borderRadius: 18, paddingHorizontal: 12, height: 36 };
   return (
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
       {onAdmin && (
         <Pressable onPress={onAdmin} accessibilityRole="button" style={({ pressed }) => [btn, { borderColor: '#D9B46A', backgroundColor: dark ? 'transparent' : '#fff', opacity: pressed ? 0.7 : 1 }]}>
           <Text style={{ color: dark ? '#D9B46A' : '#B8893C', fontSize: 14, fontWeight: '700' }}>Admin</Text>
+        </Pressable>
+      )}
+      {userId && (
+        <Pressable onPress={() => signOutNow(!!onAdmin)} accessibilityRole="button" style={({ pressed }) => [btn, { borderColor: dark ? '#5A3A40' : '#E8C9C4', backgroundColor: dark ? 'transparent' : '#fff', opacity: pressed ? 0.7 : 1 }]}>
+          <Text style={{ color: dark ? '#F3E1DE' : '#1A0F11', fontSize: 14, fontWeight: '600' }}>Sign out</Text>
         </Pressable>
       )}
       <Pressable onPress={onSalons} accessibilityRole="button" style={({ pressed }) => [btn, { flexDirection: 'row', alignItems: 'center', gap: 6, borderColor: dark ? '#5A3A40' : '#E8C9C4', backgroundColor: dark ? 'transparent' : '#fff', opacity: pressed ? 0.7 : 1 }]}>
@@ -244,7 +259,7 @@ const HERO = {
   night: { bg: '#1A0A0E', line: '#B8893C', logo: '#D9B46A', kicker: '#F3E1DE', title: '#D9B46A', body: '#C9A9AE', btn: '#D9B46A', btnText: '#1A0A0E', photo: '#3A1A22' },
   day: { bg: '#F7E4E1', line: '#D9B46A', logo: '#B8893C', kicker: '#8E1B32', title: '#8E1B32', body: '#5A3A40', btn: '#8E1B32', btnText: '#FFFFFF', photo: '#F0D6D4' },
 };
-function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs }) {
+function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs, userId }) {
   const small = winW < 560;
   const c = night ? HERO.night : HERO.day;
   return (
@@ -260,7 +275,7 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs }) {
           <Text style={{ color: c.btnText, fontWeight: '700', fontSize: 14 }}>Get first dibs</Text>
         </Pressable>
       )}
-      <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} />
+      <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} userId={userId} />
     </View>
   );
 }
