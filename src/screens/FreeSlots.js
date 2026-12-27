@@ -16,7 +16,7 @@ const WEB = Platform.OS === 'web';
 if (WEB && typeof document !== 'undefined' && !document.getElementById('zs-gold')) {
   const el = document.createElement('style');
   el.id = 'zs-gold';
-  el.textContent = '[data-gold]{-webkit-text-stroke:2px #140A0C;paint-order:stroke fill;}';
+  el.textContent = '[data-gold]{-webkit-text-stroke:1.4px #140A0C;paint-order:stroke fill;}';
   document.head.appendChild(el);
 }
 const GOLD = WEB ? { dataSet: { gold: '1' } } : { style: undefined };
