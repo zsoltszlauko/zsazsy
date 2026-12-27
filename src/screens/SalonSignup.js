@@ -47,6 +47,7 @@ export default function SalonSignup({ userId, onDone }) {
     if (error) { setBusy(false); setErr(error.message); return; }
     const h = await supabase.from('salon_hours').insert(DEFAULT_HOURS.map((x) => ({ ...x, salon_id: salon.id })));
     const s = await supabase.from('services').insert(SERVICE_TEMPLATES[cat].map(([n, m, p]) => ({ salon_id: salon.id, name: n, duration_min: m, price_cents: p })));
+    if (address.trim()) await supabase.functions.invoke('geocode', { body: { salon_id: salon.id } }).catch(() => {}); // pin at the real address
     setBusy(false);
     if (h.error || s.error) { setErr((h.error || s.error).message); return; }
     onDone();
@@ -114,8 +115,8 @@ export default function SalonSignup({ userId, onDone }) {
           </View>
         </View>
         <View style={{ gap: 8 }}>
-          <Text style={label}>Street address</Text>
-          <TextInput value={address} onChangeText={setAddress} placeholder="e.g. 5th St & Main St" placeholderTextColor={t.muted} style={input} />
+          <Text style={label}>Street address <Text style={{ color: t.muted, fontWeight: "400" }}>(for your pin on the map)</Text></Text>
+          <TextInput value={address} onChangeText={setAddress} placeholder="e.g. 6959 Lebanon Rd, Suite 110" placeholderTextColor={t.muted} style={input} />
         </View>
         <View style={{ gap: 8 }}>
           <Text style={label}>How many clients can you serve at once?</Text>

@@ -457,6 +457,7 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
     const { error } = await supabase.from('salons').update(data).eq('id', salon.id);
     setSaving(false);
     if (error) { notify('Couldn’t save', error.message); return; }
+    if (data.address !== (salon.address || '') || f.city !== salon.city) await supabase.functions.invoke('geocode', { body: { salon_id: salon.id } }).catch(() => {}); // move the map pin
     notify('Saved', 'Salon details are updated.');
     onSaved();
   }
