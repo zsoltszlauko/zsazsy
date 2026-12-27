@@ -19,7 +19,7 @@ import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
 export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
   const t = useTheme();
   const { width: winW } = useWindowDimensions();
-  const texW = winW >= 1000 ? 170 : winW >= 640 ? 120 : 64;
+  const texW = winW >= 1000 ? 130 : winW >= 640 ? 110 : 72;
   const cityList = useCities();
   const CITIES = cityList.map((c) => c.name);
   const names = joinNames(cityList);
@@ -65,14 +65,14 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       contentContainerStyle={{ paddingBottom: 40 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={t.brand} />}
     >
-      <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 4 }}>
-        {winW >= 1000 && <Image source={require('../../assets/texas.png')} style={{ position: 'absolute', right: Math.round(winW * 0.18), top: 18, width: texW, height: Math.round(texW * 0.94) }} accessibilityLabel="Map of Texas with a kiss" />}
+      <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: winW >= 640 ? 18 : 10 }}>
+        <Image source={require('../../assets/texas.png')} style={{ width: texW, height: Math.round(texW * 0.94) }} accessibilityLabel="Map of Texas with a kiss" />
+        <View style={{ flex: 1, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 36, color: t.gold, fontWeight: '700' }}>Zsazsy</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          {winW < 1000 && <Image source={require('../../assets/texas.png')} style={{ width: texW, height: Math.round(texW * 0.94), marginRight: 6 }} accessibilityLabel="Map of Texas with a kiss" />}
           {onAdmin && (
             <Pressable onPress={onAdmin} accessibilityRole="button" style={({ pressed }) => ({ justifyContent: 'center', borderWidth: 1, borderColor: t.gold, backgroundColor: t.card, borderRadius: 18, paddingHorizontal: 12, height: 36, opacity: pressed ? 0.7 : 1 })}>
               <Text style={{ color: t.gold, fontSize: 14, fontWeight: '700' }}>Admin</Text>
@@ -86,6 +86,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         </View>
         <H1>Free beauty times near you</H1>
         <Muted>Freed-up appointments in {names}. Pick a time, book in two taps, dahling.{salons.length ? ` ${total} open ${day ? 'tomorrow' : 'today'}.` : ''}</Muted>
+      </View>
       </View>
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
       {DEMO && (
