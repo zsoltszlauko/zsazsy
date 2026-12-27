@@ -8,6 +8,7 @@ python3 -I - <<'PY'
 p='docs/index.html'; s=open(p).read()
 tags='<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Zsazsy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
 if 'manifest.webmanifest' not in s: s=s.replace('</head>', tags+'</head>',1)
+s=s.replace('<link rel="icon" href="/favicon.ico"/>','<link rel="icon" type="image/png" sizes="48x48" href="/zsazsy-icon-48.png?v=3"/><link rel="shortcut icon" href="/favicon.ico?v=3"/>')
 open(p,'w').write(s)
 PY
 touch docs/.nojekyll && cp docs/index.html docs/404.html && echo zsazsy.com > docs/CNAME
