@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ReviewList } from './Reviews';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../lib/supabase';
@@ -140,6 +141,7 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
                   )}
                 </>
               )}
+              {!salon.is_sample && <View style={{ marginTop: 18 }}><ReviewList salonId={salon.id} /></View>}
             </ScrollView>
             <View style={{ padding: 20, paddingBottom: 20 + insets.bottom, gap: 10, borderTopWidth: 1, borderColor: t.line }}>
               {!userId && svc && time && <NameFields name={name} setName={setName} source={source} setSource={setSource} />}

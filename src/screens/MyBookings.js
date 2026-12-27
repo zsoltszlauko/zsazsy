@@ -1,4 +1,5 @@
 import AddToCalendar from '../components/AddToCalendar';
+import { RateSheet, Stars } from '../components/Reviews';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { supabase } from '../lib/supabase';
@@ -15,7 +16,7 @@ export default function MyBookings({ userId, version, onChanged }) {
     if (!userId) { setRows([]); setLoading(false); return; }
     const { data, error } = await supabase
       .from('bookings')
-      .select('id,salon_id,starts_at,ends_at,price_cents,status,from_freed,salons(name,city,address,timezone),services(name),reviews(id,rating)')
+      .select('id,salon_id,starts_at,ends_at,price_cents,status,from_freed,salons(name,city,address,timezone),services(name),reviews(id,rating,body)')
       .eq('client_id', userId)
       .order('starts_at', { ascending: false })
       .limit(50);
@@ -37,9 +38,11 @@ export default function MyBookings({ userId, version, onChanged }) {
     load(); onChanged?.();
   }
 
-  async function rate(b, stars) {
-    const { error } = await supabase.from('reviews').insert({ booking_id: b.id, salon_id: b.salon_id, client_id: userId, rating: stars });
-    if (error) notify('Couldn’t save', error.message);
+  const [rating, setRating] = useState(null); // { b, stars }
+  async function rate(b, stars, body) {
+    const { error } = await supabase.from('reviews').insert({ booking_id: b.id, salon_id: b.salon_id, client_id: userId, rating: stars, body: body || null });
+    if (error) { notify('Couldn’t save', error.message); return; }
+    setRating(null); notify('Thank you, dahling!', 'Your review helps other mamas choose.');
     load(); onChanged?.();
   }
 
@@ -77,19 +80,20 @@ export default function MyBookings({ userId, version, onChanged }) {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
                 <Text style={{ color: t.text, marginRight: 4 }}>Rate your visit</Text>
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <Pressable key={n} onPress={() => rate(b, n)} hitSlop={6} accessibilityLabel={`${n} stars`}>
+                  <Pressable key={n} onPress={() => setRating({ b, stars: n })} hitSlop={6} accessibilityLabel={`${n} stars`}>
                     <Text style={{ fontSize: 26, color: '#D9A520' }}>☆</Text>
                   </Pressable>
                 ))}
               </View>
             )}
-            {b.reviews?.length > 0 && <Text style={{ color: '#D9A520', marginTop: 6 }}>{'★'.repeat(b.reviews[0].rating)}</Text>}
+            {b.reviews?.length > 0 && <View style={{ marginTop: 6, gap: 2 }}><Stars n={b.reviews[0].rating} />{!!b.reviews[0].body && <Muted style={{ fontStyle: 'italic' }}>“{b.reviews[0].body}”</Muted>}</View>}
           </Card>
         );
       })}
       {userId && <Pressable onPress={async () => { if (await confirmAsk('Sign out?', 'In this test version you’ll start again as a new guest, and your current bookings won’t show here any more.', 'Sign out')) supabase.auth.signOut(); }} style={{ marginTop: 30, alignSelf: 'center' }}>
         <Text style={{ color: t.muted, fontSize: 14, textDecorationLine: 'underline' }}>Sign out</Text>
       </Pressable>}
+    {rating && <RateSheet booking={rating.b} initial={rating.stars} onClose={() => setRating(null)} onSave={(s, body) => rate(rating.b, s, body)} />}
     </ScrollView>
   );
 }
