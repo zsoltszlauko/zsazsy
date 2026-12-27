@@ -56,7 +56,8 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
   const bookers = new Set(bookings.map((b) => b.client_id));
 
   const bySource = useMemo(() => SOURCES.map((src) => {
-    const people = clients.filter((p) => (p.source || 'Other') === src);
+    const srcOf = (p) => (p.source || '').startsWith('salon:') ? 'Salon flyer' : (p.source || '').startsWith('friend:') ? 'Friend' : (p.source || 'Other');
+    const people = clients.filter((p) => srcOf(p) === src);
     const ids = new Set(people.map((p) => p.id));
     const theirBookings = booked.filter((b) => ids.has(b.client_id));
     return { src, users: people.length, booked: people.filter((p) => bookers.has(p.id)).length, bookings: theirBookings.length, value: theirBookings.reduce((x, b) => x + b.price_cents, 0) };
@@ -106,6 +107,10 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
       refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={t.brand} />}>
       <Pressable onPress={onBack} hitSlop={10} style={{ alignSelf: 'flex-start' }}><Text style={{ color: t.brand, fontSize: 16, fontWeight: '600' }}>‹ Back to free times</Text></Pressable>
       <H1>Admin</H1>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <BigStat label="Registered salons" value={realSalons.length} sub={`${realSalons.filter((x) => x.is_founding).length} of ${FOUNDING_SPOTS} founding · ${liveReal.length} live`} />
+        <BigStat label="Registered users" value={profiles.filter((x) => x.role === 'client').length} sub={`${profiles.filter((x) => x.role === 'client' && bookers.has(x.id)).length} booked · ${alerts.filter((a) => a.active).length} on first dibs`} />
+      </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip small label="This week" on={range === 'week'} onPress={() => setRange('week')} />
         <Chip small label="This month" on={range === 'month'} onPress={() => setRange('month')} />
@@ -270,6 +275,17 @@ function Visitors() {
       </View>
       <Muted style={{ fontSize: 12 }}>Unique devices per day, Texas time. Last 14 days.</Muted>
     </Card>
+  );
+}
+
+function BigStat({ label, value, sub }) {
+  const t = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: t.card, borderRadius: 16, borderWidth: 2, borderColor: t.gold, padding: 14, gap: 2 }}>
+      <Text style={{ color: t.gold, fontSize: 34, fontWeight: '800' }}>{value}</Text>
+      <Text style={{ color: t.text, fontSize: 15, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: t.muted, fontSize: 12 }}>{sub}</Text>
+    </View>
   );
 }
 
