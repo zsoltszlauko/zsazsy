@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Platform, Pressable, Text, View } from 'react-native';
+import { Animated, Image, Platform, Pressable, Text, View } from 'react-native';
 import { fmtDay, fmtRange } from '../lib/slots';
 import { CATS, useTheme } from '../lib/theme';
 
@@ -19,7 +19,11 @@ export default function FreedPopup({ item, onBook, onClose }) {
   const { salon: s, opening: o } = item;
   return (
     <Animated.View style={{ position: 'absolute', left: 12, right: 12, top: 8, zIndex: 50, transform: [{ translateY: y }] }}>
-      <View style={{ backgroundColor: t.brand, borderRadius: 22, padding: 16, gap: 4, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
+      <View style={{ backgroundColor: t.brand, borderRadius: 22, padding: 16, paddingRight: 96, gap: 4, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
+        {/* BRAND RULE: the lipstick kiss is on every pop-up, for every user. Never remove. */}
+        <View style={{ position: 'absolute', right: 10, top: 10, width: 82, height: 82, borderRadius: 41, backgroundColor: '#F7E4E1', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] }}>
+          <Image source={require('../../assets/kiss-pop.png')} style={{ width: 66, height: 40 }} resizeMode="contain" accessibilityLabel="Lipstick kiss" />
+        </View>
         <Text style={{ color: '#F3D9A4', fontWeight: '800', fontSize: 12, letterSpacing: 1 }}>
           JUST FREED UP NEAR YOU{o.discount_pct ? ` · ${o.discount_pct}% OFF` : ''}
         </Text>

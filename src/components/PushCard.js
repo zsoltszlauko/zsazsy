@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Image, Platform, Pressable, Text, View } from 'react-native';
 import { useTheme } from '../lib/theme';
 import { pushState, turnOnPush } from '../lib/push';
 import { Card, Muted } from './ui';
@@ -23,9 +23,14 @@ export default function PushCard({ userId, salon }) {
   return (
     <Card style={{ borderWidth: 2, borderColor: t.gold, gap: 8 }}>
       <Text style={{ fontFamily: 'Georgia', fontSize: 20, fontWeight: '700', color: t.text }}>{salon ? '🔔 Booking alerts on your phone' : '🔔 Get pop-ups on your phone'}</Text>
-      <View style={{ backgroundColor: t.bg, borderRadius: 14, borderWidth: 1, borderColor: t.line, padding: 12 }}>
-        <Text style={{ color: t.text, fontWeight: '700', fontSize: 14 }}>{salon ? '💋 New booking!' : '💋 Free time at Ashley’s Nails'}</Text>
-        <Text style={{ color: t.muted, fontSize: 14 }}>{salon ? 'Ashley booked Gel polish, Tue Jan 12 3:00 PM.' : 'Today 3–4 PM for nails. Tap to grab it!'}</Text>
+      <View style={{ backgroundColor: t.bg, borderRadius: 14, borderWidth: 1, borderColor: t.line, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: '#F7E4E1', alignItems: 'center', justifyContent: 'center' }}>
+          <Image source={require('../../assets/kiss-pop.png')} style={{ width: 36, height: 22 }} resizeMode="contain" accessibilityLabel="Lipstick kiss" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: t.text, fontWeight: '700', fontSize: 14 }}>{salon ? '💋 New booking!' : '💋 Free time at Ashley’s Nails'}</Text>
+          <Text style={{ color: t.muted, fontSize: 14 }}>{salon ? 'Ashley booked Gel polish, Tue Jan 12 3:00 PM.' : 'Today 3–4 PM for nails. Tap to grab it!'}</Text>
+        </View>
       </View>
       {state === 'on' && <Text style={{ color: t.brand, fontWeight: '700' }}>{salon ? '✓ Booking alerts are on. Every new booking and cancellation pops up on this phone.' : '✓ Pop-ups are on, dahling. We’ll ping you when a time frees up that matches your picks.'}</Text>}
       {state === 'homescreen' && (
