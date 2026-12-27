@@ -27,8 +27,6 @@
       "backgroundColor": "#FBF5F2"
     },
     "scheme": "zsazsy",
-    "experiments": {
-      "baseUrl": "/zsazsy"
-    }
+    "experiments": {}
   }
 }
