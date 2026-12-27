@@ -45,7 +45,7 @@ export default function WebMap({ cityList, salons = [], counts = {}, sel, onPick
     let off = false;
     loadLeaflet().then((L) => {
       if (off || !box.current || map.current) return;
-      const m = L.map(box.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, tap: true });
+      const m = L.map(box.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, tap: true, zoomSnap: 0.25, zoomDelta: 0.5 });
       L.control.zoom({ position: 'bottomright' }).addTo(m);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, subdomains: 'abc', className: 'zs-tiles',
@@ -96,7 +96,7 @@ export default function WebMap({ cityList, salons = [], counts = {}, sel, onPick
     const key = pts.map((p) => p.join(',')).join('|');
     if (key === fitKey.current) return; // only re-frame when what is shown changes, not on a tap
     fitKey.current = key;
-    if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.08), { maxZoom: 13, animate: false });
+    if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.04), { maxZoom: 13.5, animate: false });
     else m.setView([33.105, -96.74], 11);
   }
 
