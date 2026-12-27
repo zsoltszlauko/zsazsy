@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { announceFreeTimes } from '../lib/push';
 import { Modal, Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { fmtRange, fmtTime, localDay, zonedTime } from '../lib/slots';
@@ -137,6 +138,7 @@ function DayView({ salon }) {
     });
     if (error) { notify('Couldn’t post', error.message); return false; }
     load();
+    announceFreeTimes(salon.id);
     notify('Posted, dahling', 'Moms nearby can book it right now.');
     return true;
   }
