@@ -64,6 +64,13 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
               {time ? `${fmtDay(time, tz)}, ${fmtTime(time, tz)}` : windowMode ? `${fmtDay(opening.starts_at, tz)}, ${fmtRange(opening.starts_at, opening.ends_at, tz)}` : 'Pick a time'}
             </Text>
             {opening && <Text style={{ color: t.brand, fontWeight: '700', marginTop: 4 }}>{opening.kind === 'opening' ? 'Free time from the salon' : 'Just freed up'}{discount ? ` · ${discount}% off` : ''}</Text>}
+            {(!!opening?.note || !!salon.note) && (
+              <View style={{ marginTop: 10, borderLeftWidth: 3, borderLeftColor: t.gold, backgroundColor: t.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, gap: 4 }}>
+                <Text style={{ color: t.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>NOTE FROM THE SALON</Text>
+                {!!opening?.note && <Text style={{ color: t.text, fontSize: 15, fontWeight: '600' }}>{opening.note}</Text>}
+                {!!salon.note && <Text style={{ color: t.text, fontSize: 14 }}>{salon.note}</Text>}
+              </View>
+            )}
           </View>
           <Pressable onPress={onClose} accessibilityLabel="Close" hitSlop={12} style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: t.line, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: t.text, fontSize: 18 }}>✕</Text>

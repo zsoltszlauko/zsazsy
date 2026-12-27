@@ -129,11 +129,11 @@ function DayView({ salon }) {
     return out;
   }, [hours, bookings, openings, d.y, d.m, d.d, tz, minDur, salon.chairs]);
 
-  async function post(fromMin, toMin, discount) {
+  async function post(fromMin, toMin, discount, note) {
     const a = zonedTime(d.y, d.m, d.d, Math.floor(fromMin / 60), fromMin % 60, tz);
     const b = zonedTime(d.y, d.m, d.d, Math.floor(toMin / 60), toMin % 60, tz);
     const { error } = await supabase.from('openings').insert({
-      salon_id: salon.id, starts_at: a.toISOString(), ends_at: b.toISOString(), kind: 'opening', discount_pct: discount,
+      salon_id: salon.id, starts_at: a.toISOString(), ends_at: b.toISOString(), kind: 'opening', discount_pct: discount, note: note?.trim() || null,
     });
     if (error) { notify('Couldn’t post', error.message); return false; }
     load();
@@ -174,7 +174,7 @@ function DayView({ salon }) {
           {openings.slice().sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)).map((o) => (
             <View key={o.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.pink, borderRadius: 12, padding: 10 }}>
               <Text style={{ flex: 1, color: t.pinkText, fontWeight: '700' }}>
-                {fmtRange(o.starts_at, o.ends_at, tz)}{o.discount_pct ? ` · ${o.discount_pct}% off` : ''}{o.kind === 'cancellation' ? ' · from a cancellation' : ''}
+                {fmtRange(o.starts_at, o.ends_at, tz)}{o.discount_pct ? ` · ${o.discount_pct}% off` : ''}{o.kind === 'cancellation' ? ' · from a cancellation' : ''}{o.note ? ` · “${o.note}”` : ''}
               </Text>
               <Pressable onPress={() => remove(o)} hitSlop={8}><Text style={{ color: t.pinkText, textDecorationLine: 'underline' }}>Remove</Text></Pressable>
             </View>
@@ -231,6 +231,7 @@ function PostSheet({ tz, dayLabel, from0, opens, closes, nowMin, minDur, onClose
   const [from, setFrom] = useState(from0);
   const [to, setTo] = useState(Math.min(closes, from0 + Math.max(60, Math.ceil(minDur / 15) * 15)));
   const [pct, setPct] = useState(0);
+  const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const earliest = Math.max(opens, nowMin >= 0 ? Math.ceil((nowMin + 15) / 15) * 15 : opens);
   const okLen = to - from >= minDur;
@@ -254,11 +255,16 @@ function PostSheet({ tz, dayLabel, from0, opens, closes, nowMin, minDur, onClose
             {[0, 10, 20, 30].map((p) => <Chip key={p} small label={p ? `${p}% off` : 'Full price'} on={pct === p} onPress={() => setPct(p)} />)}
           </View>
         </View>
+        <View style={{ gap: 8 }}>
+          <Text style={{ color: t.text, fontWeight: '600' }}>Note for clients <Text style={{ color: t.muted, fontWeight: '400' }}>(optional)</Text></Text>
+          <TextInput value={note} onChangeText={setNote} maxLength={200} placeholder="e.g. Wash & blow-dry only · Gel polish only" placeholderTextColor={t.muted}
+            style={{ height: 46, borderRadius: 12, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, color: t.text, paddingHorizontal: 12, fontSize: 15 }} />
+        </View>
         {!okLen && <Text style={{ color: t.brand }}>Make it at least {minDur} minutes so your shortest service fits.</Text>}
         <View style={{ flex: 1 }} />
-        <Muted style={{ textAlign: 'center' }}>Clients will see: free {label12(from)} – {label12(to)}{pct ? ` · ${pct}% off` : ''}</Muted>
+        <Muted style={{ textAlign: 'center' }}>Clients will see: free {label12(from)} – {label12(to)}{pct ? ` · ${pct}% off` : ''}{note.trim() ? ` · “${note.trim()}”` : ''}</Muted>
         <Button label={saving ? 'Posting…' : 'Offer to clients'} disabled={saving || !okLen}
-          onPress={async () => { setSaving(true); await onPost(from, to, pct); setSaving(false); }} />
+          onPress={async () => { setSaving(true); await onPost(from, to, pct, note); setSaving(false); }} />
       </View>
     </Modal>
   );
@@ -427,7 +433,7 @@ export function Approvals({ onChanged }) {
 function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
   const t = useTheme();
   const cityList = useCities();
-  const [f, setF] = useState({ name: salon.name, category: salon.category, city: salon.city, address: salon.address || '', chairs: salon.chairs, approved: salon.approved, billing: salon.billing || 'monthly' });
+  const [f, setF] = useState({ name: salon.name, category: salon.category, city: salon.city, address: salon.address || '', note: salon.note || '', chairs: salon.chairs, approved: salon.approved, billing: salon.billing || 'monthly' });
   const [saving, setSaving] = useState(false);
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const input = { height: 44, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg, color: t.text, paddingHorizontal: 12, fontSize: 15 };
@@ -435,7 +441,7 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
   async function save() {
     if (!f.name.trim()) { notify('Name missing', 'Give the salon a name.'); return; }
     setSaving(true);
-    const data = { name: f.name.trim(), category: f.category, city: f.city, address: f.address.trim(), chairs: f.chairs, billing: f.billing };
+    const data = { name: f.name.trim(), category: f.category, city: f.city, address: f.address.trim(), note: f.note.trim() || null, chairs: f.chairs, billing: f.billing };
     if (f.city !== salon.city) { const c = cityByName(cityList, f.city); if (c) { data.lat = c.lat + (Math.random() - 0.5) * 0.03; data.lng = c.lng + (Math.random() - 0.5) * 0.03; data.timezone = c.timezone; } }
     if (isAdmin) data.approved = f.approved;
     const { error } = await supabase.from('salons').update(data).eq('id', salon.id);
@@ -469,6 +475,10 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
         </View>
         <Muted>Address</Muted>
         <TextInput value={f.address} onChangeText={(v) => set({ address: v })} style={input} />
+        <Muted>Note for clients <Text style={{ fontSize: 13 }}>(shown when they book)</Text></Muted>
+        <TextInput value={f.note} onChangeText={(v) => set({ note: v })} maxLength={300} multiline placeholder="e.g. I only use vegan, cruelty-free products · Please arrive with clean, dry hair" placeholderTextColor={t.muted}
+          style={[input, { height: 84, paddingTop: 10, textAlignVertical: 'top' }]} />
+        <Text style={{ color: t.muted, fontSize: 12, alignSelf: 'flex-end' }}>{f.note.length}/300</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Text style={{ flex: 1, color: t.text }}>Chairs working at the same time</Text>
           <Pressable onPress={() => set({ chairs: Math.max(1, f.chairs - 1) })} style={stepBtn(t, f.chairs <= 1)}><Text style={{ color: t.text, fontSize: 20 }}>−</Text></Pressable>

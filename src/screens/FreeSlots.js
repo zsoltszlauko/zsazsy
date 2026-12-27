@@ -124,6 +124,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
                 <Text style={st.freedTime} numberOfLines={1} adjustsFontSizeToFit>{fmtRange(o.starts_at, o.ends_at, s.timezone)}</Text>
                 <Text style={st.freedLine} numberOfLines={1}>{fmtDay(o.starts_at, s.timezone)} · {s.name}</Text>
                 <Text style={[st.freedLine, { opacity: 0.8, fontSize: 14 }]}>{s.city}</Text>
+                {!!o.note && <Text style={[st.freedLine, { fontSize: 13, fontStyle: 'italic', marginTop: 2 }]} numberOfLines={2}>“{o.note}”</Text>}
               </Pressable>
             );
           })}

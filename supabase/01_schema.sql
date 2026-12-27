@@ -465,3 +465,7 @@ begin
   return new;
 end $$;
 revoke execute on function public.salon_protect_billing() from public, anon, authenticated;
+
+-- Notes for clients: one for the whole salon, one per offered time.
+alter table public.salons add column if not exists note text check (note is null or length(note) <= 300);
+alter table public.openings add column if not exists note text check (note is null or length(note) <= 200);
