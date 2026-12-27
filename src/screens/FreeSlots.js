@@ -12,14 +12,7 @@ import { DEMO, rating } from '../lib/useData';
 import FirstDibs from '../components/FirstDibs';
 import WebMap, { MapLegend } from '../components/WebMap';
 const WEB = Platform.OS === 'web';
-// Gold headline letters get a thin black outline (more elegant on both light and dark).
-if (WEB && typeof document !== 'undefined' && !document.getElementById('zs-gold')) {
-  const el = document.createElement('style');
-  el.id = 'zs-gold';
-  el.textContent = '[data-gold]{-webkit-text-stroke:1.4px #140A0C;paint-order:stroke fill;}';
-  document.head.appendChild(el);
-}
-const GOLD = WEB ? { dataSet: { gold: '1' } } : { style: undefined };
+
 import { joinNames, regionFor, useCities } from '../lib/cities';
 import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
 
@@ -86,7 +79,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       {!loading && !salons.length && (
         <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 12 }}>
           <Card style={{ gap: 6 }}>
-            <Text {...GOLD} style={{ fontFamily: 'Snell Roundhand', fontSize: 34, color: t.gold, fontWeight: '700' }}>Coming soon, dahling.</Text>
+            <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 34, color: t.gold, fontWeight: '700' }}>Coming soon, dahling.</Text>
             <Muted>We’re signing up the best salons in {names} right now. Be the first to grab their freed-up times.</Muted>
           </Card>
           {WEB && (
@@ -229,62 +222,34 @@ function TopButtons({ t, onAdmin, onSalons, dark }) {
   );
 }
 
-// The top of the page: Pink Champagne by day, Midnight Glam by night.
-function Hero({ t, night, winW, names, line, freed, onAdmin, onSalons, onDibs }) {
+// The top of the page: one layout, light by day and Midnight Glam by night.
+const HERO = {
+  night: { bg: '#1A0A0E', line: '#B8893C', logo: '#D9B46A', kicker: '#F3E1DE', title: '#D9B46A', body: '#C9A9AE', btn: '#D9B46A', btnText: '#1A0A0E', photo: '#3A1A22' },
+  day: { bg: '#F7E4E1', line: '#D9B46A', logo: '#B8893C', kicker: '#8E1B32', title: '#8E1B32', body: '#5A3A40', btn: '#8E1B32', btnText: '#FFFFFF', photo: '#F0D6D4' },
+};
+function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs }) {
   const small = winW < 560;
-  if (night) {
-    return (
-      <View style={{ margin: 16, marginBottom: 4, borderRadius: 22, overflow: 'hidden', backgroundColor: '#1A0A0E', borderWidth: 1, borderColor: '#B8893C' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 14 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Image source={TEXAS} style={{ width: small ? 40 : 54, height: small ? 38 : 51 }} accessibilityLabel="Map of Texas with a kiss" />
-            <Text {...GOLD} style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 28 : 36, color: '#D9B46A', fontWeight: '700' }}>Zsazsy</Text>
-          </View>
-          <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark />
-        </View>
-        <View style={{ flexDirection: 'row', minHeight: small ? 250 : 340 }}>
-          <View style={{ flex: 1.15, paddingHorizontal: small ? 18 : 32, paddingVertical: 22, justifyContent: 'center', gap: small ? 8 : 12 }}>
-            <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: small ? 16 : 22, color: '#F3E1DE' }}>Mama by day.</Text>
-            <Text {...GOLD} style={{ fontFamily: SERIF, fontSize: small ? 34 : 56, lineHeight: small ? 38 : 60, color: '#D9B46A', fontWeight: '700' }}>Zsazsy{'\n'}by night.</Text>
-            <Text style={{ fontSize: small ? 13 : 16, color: '#C9A9AE', lineHeight: small ? 19 : 24 }}>{line} Pick a time, book in two taps, dahling.</Text>
-            <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ alignSelf: 'flex-start', backgroundColor: '#D9B46A', paddingHorizontal: small ? 16 : 24, paddingVertical: small ? 10 : 13, borderRadius: 26, marginTop: 4, opacity: pressed ? 0.85 : 1 })}>
-              <Text style={{ color: '#1A0A0E', fontWeight: '700', fontSize: small ? 14 : 16 }}>Get first dibs, dahling</Text>
-            </Pressable>
-          </View>
-          <View style={{ flex: 1, backgroundColor: '#3A1A22' }}>
-            <Image source={MAMA} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0.92 }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
-          </View>
-        </View>
-      </View>
-    );
-  }
-  const photoW = small ? 128 : 220;
+  const c = night ? HERO.night : HERO.day;
   return (
-    <View style={{ margin: 16, marginBottom: 4, borderRadius: 22, backgroundColor: '#F7E4E1', borderWidth: 1, borderColor: '#E8C9C4', padding: small ? 16 : 26 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <View style={{ margin: 16, marginBottom: 4, borderRadius: 22, overflow: 'hidden', backgroundColor: c.bg, borderWidth: 1, borderColor: c.line }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Image source={TEXAS} style={{ width: small ? 40 : 54, height: small ? 38 : 51 }} accessibilityLabel="Map of Texas with a kiss" />
-          <Text {...GOLD} style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 30 : 40, color: '#B8893C', fontWeight: '700' }}>Zsazsy</Text>
+          <Text style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 28 : 36, color: c.logo, fontWeight: '700' }}>Zsazsy</Text>
         </View>
-        <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} />
+        <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} />
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: small ? 14 : 32, marginTop: small ? 14 : 20 }}>
-        <View style={{ width: photoW, height: Math.round(photoW * 1.25), borderTopLeftRadius: photoW / 2, borderTopRightRadius: photoW / 2, borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden', borderWidth: 2, borderColor: '#D9B46A', backgroundColor: '#F0D6D4' }}>
-          <Image source={MAMA} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
-        </View>
-        <View style={{ flex: 1, gap: small ? 8 : 12 }}>
-          <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: small ? 14 : 18, color: '#B8893C' }}>Mama by day. Zsazsy by night.</Text>
-          <Text style={{ fontFamily: SERIF, fontSize: small ? 22 : 40, lineHeight: small ? 27 : 46, color: '#8E1B32', fontWeight: '700' }}>Someone cancelled?{'\n'}It's yours, dahling.</Text>
-          <Text style={{ fontSize: small ? 13 : 16, color: '#5A3A40', lineHeight: small ? 19 : 24 }}>{line}</Text>
-          {freed && (
-            <View style={{ alignSelf: 'flex-start', backgroundColor: '#fff', borderWidth: 1, borderColor: '#E8C9C4', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}>
-              <Text style={{ fontSize: 13, color: '#1A0F11', fontWeight: '600' }}>{freed.s.name} · {fmtTime(new Date(freed.o.starts_at), freed.s.timezone)}</Text>
-              <Text style={{ fontSize: 13, color: '#8E1B32', fontWeight: '700' }}>{freed.o.discount_pct ? `${freed.o.discount_pct}% off · ` : ''}{freed.s.city}</Text>
-            </View>
-          )}
-          <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ alignSelf: 'flex-start', backgroundColor: '#8E1B32', paddingHorizontal: small ? 16 : 24, paddingVertical: small ? 10 : 13, borderRadius: 26, opacity: pressed ? 0.85 : 1 })}>
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: small ? 14 : 16 }}>Get first dibs, dahling</Text>
+      <View style={{ flexDirection: 'row', minHeight: small ? 250 : 340 }}>
+        <View style={{ flex: 1.15, paddingHorizontal: small ? 18 : 32, paddingVertical: 22, justifyContent: 'center', gap: small ? 8 : 12 }}>
+          <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: small ? 16 : 22, color: c.kicker }}>Mama by day.</Text>
+          <Text style={{ fontFamily: SERIF, fontSize: small ? 34 : 56, lineHeight: small ? 38 : 60, color: c.title, fontWeight: '700' }}>Zsazsy{'\n'}by night.</Text>
+          <Text style={{ fontSize: small ? 13 : 16, color: c.body, lineHeight: small ? 19 : 24 }}>{line} Pick a time, book in two taps, dahling.</Text>
+          <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ alignSelf: 'flex-start', backgroundColor: c.btn, paddingHorizontal: small ? 16 : 24, paddingVertical: small ? 10 : 13, borderRadius: 26, marginTop: 4, opacity: pressed ? 0.85 : 1 })}>
+            <Text style={{ color: c.btnText, fontWeight: '700', fontSize: small ? 14 : 16 }}>Get first dibs, dahling</Text>
           </Pressable>
+        </View>
+        <View style={{ flex: 1, backgroundColor: c.photo }}>
+          <Image source={MAMA} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: night ? 0.92 : 1 }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
         </View>
       </View>
     </View>
@@ -309,7 +274,7 @@ function Mama({ t, big }) {
       <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: 'rgba(26,15,17,0.5)' }}>
         <Text style={{ color: '#FBF1EE', fontSize: big ? 17 : 14, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
-        <Text {...GOLD} style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: 'Snell Roundhand, Georgia' }}>Zsazsy by night.</Text>
+        <Text style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: 'Snell Roundhand, Georgia' }}>Zsazsy by night.</Text>
       </View>
     </View>
   );
