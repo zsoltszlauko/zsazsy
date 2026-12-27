@@ -239,17 +239,14 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs }) {
         </View>
         <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} />
       </View>
-      <View style={{ flexDirection: 'row', minHeight: small ? 250 : 340 }}>
-        <View style={{ flex: 1.15, paddingHorizontal: small ? 18 : 32, paddingVertical: 22, justifyContent: 'center', gap: small ? 8 : 12 }}>
+      <View style={{ flexDirection: 'row' }}>
+        <View style={{ flex: 1, paddingHorizontal: small ? 18 : 32, paddingTop: 14, paddingBottom: small ? 20 : 28, justifyContent: 'center', gap: small ? 8 : 12 }}>
           <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: small ? 16 : 22, color: c.kicker }}>Mama by day.</Text>
           <Text style={{ fontFamily: SERIF, fontSize: small ? 34 : 56, lineHeight: small ? 38 : 60, color: c.title, fontWeight: '700' }}>Zsazsy{'\n'}by night.</Text>
           <Text style={{ fontSize: small ? 13 : 16, color: c.body, lineHeight: small ? 19 : 24 }}>{line} Pick a time, book in two taps, dahling.</Text>
           <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ alignSelf: 'flex-start', backgroundColor: c.btn, paddingHorizontal: small ? 16 : 24, paddingVertical: small ? 10 : 13, borderRadius: 26, marginTop: 4, opacity: pressed ? 0.85 : 1 })}>
             <Text style={{ color: c.btnText, fontWeight: '700', fontSize: small ? 14 : 16 }}>Get first dibs, dahling</Text>
           </Pressable>
-        </View>
-        <View style={{ flex: 1, backgroundColor: c.photo }}>
-          <Image source={MAMA} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: night ? 0.92 : 1 }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
         </View>
       </View>
     </View>
