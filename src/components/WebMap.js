@@ -96,7 +96,7 @@ export default function WebMap({ cityList, salons = [], counts = {}, sel, onPick
     const key = pts.map((p) => p.join(',')).join('|');
     if (key === fitKey.current) return; // only re-frame when what is shown changes, not on a tap
     fitKey.current = key;
-    if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.04), { maxZoom: 13.5, animate: false });
+    if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.12), { maxZoom: 13.5, animate: false, paddingTopLeft: [40, 40], paddingBottomRight: [40, 50] });
     else m.setView([33.105, -96.74], 11);
   }
 
