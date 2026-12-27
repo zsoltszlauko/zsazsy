@@ -241,15 +241,15 @@ function TopButtons({ t, onAdmin, onSalons, dark, userId }) {
           <Text style={{ color: dark ? '#D9B46A' : '#B8893C', fontSize: 14, fontWeight: '700' }}>Admin</Text>
         </Pressable>
       )}
+      <Pressable onPress={onSalons} accessibilityRole="button" style={({ pressed }) => [btn, { flexDirection: 'row', alignItems: 'center', gap: 6, borderColor: dark ? '#5A3A40' : '#E8C9C4', backgroundColor: dark ? 'transparent' : '#fff', opacity: pressed ? 0.7 : 1 }]}>
+        <Text style={{ color: dark ? '#D9B46A' : '#8E1B32', fontSize: 14 }}>✂︎</Text>
+        <Text style={{ color: dark ? '#F3E1DE' : '#1A0F11', fontSize: 14, fontWeight: '600' }}>For salons</Text>
+      </Pressable>
       {userId && (
         <Pressable onPress={() => signOutNow(!!onAdmin)} accessibilityRole="button" style={({ pressed }) => [btn, { borderColor: dark ? '#5A3A40' : '#E8C9C4', backgroundColor: dark ? 'transparent' : '#fff', opacity: pressed ? 0.7 : 1 }]}>
           <Text style={{ color: dark ? '#F3E1DE' : '#1A0F11', fontSize: 14, fontWeight: '600' }}>Sign out</Text>
         </Pressable>
       )}
-      <Pressable onPress={onSalons} accessibilityRole="button" style={({ pressed }) => [btn, { flexDirection: 'row', alignItems: 'center', gap: 6, borderColor: dark ? '#5A3A40' : '#E8C9C4', backgroundColor: dark ? 'transparent' : '#fff', opacity: pressed ? 0.7 : 1 }]}>
-        <Text style={{ color: dark ? '#D9B46A' : '#8E1B32', fontSize: 14 }}>✂︎</Text>
-        <Text style={{ color: dark ? '#F3E1DE' : '#1A0F11', fontSize: 14, fontWeight: '600' }}>For salons</Text>
-      </Pressable>
     </View>
   );
 }
