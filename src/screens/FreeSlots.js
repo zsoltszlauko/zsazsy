@@ -294,7 +294,7 @@ function MapRow({ t, style, children }) {
 // The winking Zsazsy mama.
 function Mama({ t, big }) {
   return (
-    <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.gold, backgroundColor: '#F0D6D4', minHeight: 300, flex: 1 }}>
+    <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.gold, backgroundColor: '#F0D6D4', minHeight: big ? 300 : 0, flex: 1 }}>
       <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: 'rgba(26,15,17,0.5)' }}>
         <Text style={{ color: '#FBF1EE', fontSize: big ? 17 : 14, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
