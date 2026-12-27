@@ -36,7 +36,7 @@ create table public.salons (
   id          uuid primary key default gen_random_uuid(),
   owner_id    uuid references public.profiles(id) on delete set null,
   name        text not null,
-  category    text not null check (category in ('nails','hair','barber','skin','lash')),
+  category    text not null check (category in ('nails','hair','barber','skin','lash','massage')),
   city        text not null,
   address     text not null,
   lat         double precision not null,
@@ -433,3 +433,7 @@ revoke execute on function public.salon_protect_billing() from public, anon, aut
 
 -- How the salon pays: automatically through Stripe (bank account or card), or by Zelle (admin marks each payment).
 alter table public.salons add column pay_method text not null default 'stripe' check (pay_method in ('stripe', 'zelle'));
+
+-- Massage category
+alter table public.salons drop constraint if exists salons_category_check;
+alter table public.salons add constraint salons_category_check check (category in ('nails','hair','barber','skin','lash','massage'));

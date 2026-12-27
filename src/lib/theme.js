@@ -15,8 +15,8 @@ export function useTheme() {
 }
 
 export const CATS = [
-  ['all', 'All'], ['nails', 'Nails'], ['hair', 'Hair'], ['barber', 'Barber'], ['skin', 'Skincare'], ['lash', 'Lashes & brows'],
+  ['all', 'All'], ['nails', 'Nails'], ['hair', 'Hair'], ['barber', 'Barber'], ['skin', 'Skincare'], ['lash', 'Lashes & brows'], ['massage', 'Massage'],
 ];
-export const CATCOL = { nails: '#C2344F', hair: '#7A4A9E', barber: '#2E4A6B', skin: '#2E7D5B', lash: '#9A6A1E' };
+export const CATCOL = { nails: '#C2344F', hair: '#7A4A9E', barber: '#2E4A6B', skin: '#2E7D5B', lash: '#9A6A1E', massage: '#3F7F86' };
 export const SOURCES = ['Instagram', 'TikTok', 'Facebook group', 'Google', 'Friend', 'Salon flyer', 'Other'];
 export const money = (cents) => '$' + (cents / 100).toFixed(cents % 100 ? 2 : 0);

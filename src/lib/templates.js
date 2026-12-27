@@ -5,6 +5,7 @@ export const SERVICE_TEMPLATES = {
   barber: [['Men’s cut', 30, 3000], ['Skin fade', 45, 3500], ['Beard trim', 20, 1800], ['Kids cut', 25, 2300]],
   skin: [['Signature facial', 60, 9500], ['Hydrafacial', 45, 15000], ['Brow wax', 15, 1800], ['Chemical peel', 45, 12500]],
   lash: [['Lash lift', 60, 8500], ['Classic lash set', 120, 16500], ['Brow lamination', 45, 7500], ['Lash fill', 60, 7500]],
+  massage: [['Swedish massage', 60, 8500], ['Deep tissue massage', 60, 9500], ['Hot stone massage', 90, 13000], ['Prenatal massage', 60, 9000]],
 };
 
 // Mon–Sat 9 AM–7 PM to start with. 0 = Sunday.
