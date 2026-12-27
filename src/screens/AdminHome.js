@@ -122,6 +122,8 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
         <Stat label="Booked value" value={money(booked.reduce((x, b) => x + b.price_cents, 0))} />
       </View>
 
+      <Visitors />
+
       <Approvals onChanged={load} />
 
       <Card style={{ gap: 8 }}>
@@ -238,6 +240,36 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
         {!profiles.length && <Muted>No users yet.</Muted>}
       </Card>
     </ScrollView>
+  );
+}
+
+// Website visitors: one per device per day.
+function Visitors() {
+  const t = useTheme();
+  const [v, setV] = useState(null);
+  useEffect(() => { supabase.rpc('visit_stats').then(({ data }) => data && setV(data)); }, []);
+  if (!v) return null;
+  const max = Math.max(1, ...v.days.map((d) => d.n));
+  return (
+    <Card style={{ gap: 10 }}>
+      <H2>Website visitors</H2>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Stat label="Today" value={v.today} />
+        <Stat label="Last 7 days" value={v.week} />
+        <Stat label="Last 30 days" value={v.month} />
+        <Stat label="All time" value={v.total} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 90 }}>
+        {v.days.map((d) => (
+          <View key={d.day} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+            <Text style={{ color: t.muted, fontSize: 10 }}>{d.n || ''}</Text>
+            <View style={{ width: '100%', height: Math.max(2, (d.n / max) * 60), backgroundColor: t.brand, borderRadius: 4, opacity: d.n ? 1 : 0.25 }} />
+            <Text style={{ color: t.muted, fontSize: 9 }}>{new Date(d.day + 'T12:00:00').getDate()}</Text>
+          </View>
+        ))}
+      </View>
+      <Muted style={{ fontSize: 12 }}>Unique devices per day, Texas time. Last 14 days.</Muted>
+    </Card>
   );
 }
 

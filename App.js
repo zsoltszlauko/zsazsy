@@ -50,6 +50,16 @@ function Main({ userId }) {
   const [booking, setBooking] = useState(null); // { salon, start, opening }
   const [version, setVersion] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
+  // Count one visit per device per day (website only). Test links with ?v= are not counted.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || /[?&]v=/.test(window.location.search)) return;
+    try {
+      let id = localStorage.getItem('zs_visitor');
+      if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).slice(0, 36); localStorage.setItem('zs_visitor', id); }
+      const ref = new URLSearchParams(window.location.search).get('ref');
+      supabase.from('visits').insert({ visitor: id, ref: ref ? ref.slice(0, 40) : null }).then(() => {});
+    } catch (e) { /* private mode: skip */ }
+  }, []);
   // Back from Stripe's card page
   useEffect(() => {
     if (Platform.OS !== 'web') return;
