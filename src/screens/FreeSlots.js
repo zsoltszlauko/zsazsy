@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 // The real map needs a native module. If it can't load (for example in some test viewers),
 // a simple drawn map with the same pins is shown instead.
 let Maps = null;
@@ -10,6 +10,8 @@ import { CATCOL, CATS, money, useTheme } from '../lib/theme';
 import { freeSlots, fmtDay, fmtRange, fmtTime } from '../lib/slots';
 import { DEMO, rating } from '../lib/useData';
 import FirstDibs from '../components/FirstDibs';
+import WebMap, { MapLegend } from '../components/WebMap';
+const WEB = Platform.OS === 'web';
 import { joinNames, regionFor, useCities } from '../lib/cities';
 import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
 
@@ -91,6 +93,11 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
             <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 34, color: t.gold, fontWeight: '700' }}>Coming soon, dahling.</Text>
             <Muted>We’re signing up the best salons in {names} right now. Be the first to grab their freed-up times.</Muted>
           </Card>
+          {WEB && (
+            <View style={[st.mapWrapWeb, { borderColor: t.line, marginHorizontal: 0, marginVertical: 0 }]}>
+              <WebMap cityList={cityList} dark={t.bg === '#140A0C'} height={260} />
+            </View>
+          )}
           <FirstDibs userId={userId} />
         </View>
       )}
@@ -134,6 +141,12 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         </Card>
       )}
 
+      {WEB ? (<>
+        <View style={[st.mapWrapWeb, { borderColor: t.line }]}>
+          <WebMap cityList={shownCities} salons={visible} counts={slotsBySalon} sel={sel} onPick={focus} dark={t.bg === '#140A0C'} />
+        </View>
+        <MapLegend t={t} cats={CATS.filter(([k]) => k !== 'all' && (cat === 'all' ? visible.some((s) => s.category === k) : k === cat))} />
+      </>) : (
       <View style={[st.mapWrap, { borderColor: t.line, backgroundColor: t.bg2 }]}>
         {MapView && Marker ? (
           <MapView style={StyleSheet.absoluteFill} initialRegion={region} showsPointsOfInterest={false}>
@@ -147,6 +160,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
           <SimpleMap region={region} cityList={shownCities} salons={visible} counts={slotsBySalon} sel={sel} onPick={focus} t={t} />
         )}
       </View>
+      )}
 
       <View style={{ paddingHorizontal: 20, gap: 12 }} onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }}>
         {visible.map((s) => {
@@ -233,6 +247,7 @@ const st = StyleSheet.create({
   badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   freedTime: { color: '#fff', fontSize: 24, fontWeight: '700' },
   freedLine: { color: '#fff', fontSize: 15 },
+  mapWrapWeb: { margin: 20, borderRadius: 20, overflow: 'hidden', borderWidth: 1, shadowColor: '#3C141E', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } },
   mapWrap: { height: 260, margin: 20, borderRadius: 18, overflow: 'hidden', borderWidth: 1 },
   pin: { minWidth: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#fff', paddingHorizontal: 6 },
   pinText: { color: '#fff', fontWeight: '800', fontSize: 14 },
