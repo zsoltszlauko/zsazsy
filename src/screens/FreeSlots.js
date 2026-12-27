@@ -218,12 +218,12 @@ function MapRow({ t, style, children }) {
   const h = width < 560 ? 220 : 270;
   return (
     <View style={[{ flexDirection: 'row', gap: 12, margin: 20 }, style]}>
-      <View style={[st.mapWrapWeb, { flex: 1.55, margin: 0, borderColor: t.line }]}>{children(h)}</View>
-      <View style={[st.mapWrapWeb, { flex: 1, margin: 0, height: h, borderColor: t.line, backgroundColor: '#F0D6D4' }]}>
+      <View style={[st.mapWrapWeb, { flex: 1, margin: 0, borderColor: t.line }]}>{children(h)}</View>
+      <View style={[st.mapWrapWeb, { width: Math.round(h * 0.75), margin: 0, height: h, borderColor: t.line, backgroundColor: '#F0D6D4' }]}>
         <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: 'rgba(26,15,17,0.55)' }}>
-          <Text style={{ color: '#FBF1EE', fontSize: width < 560 ? 13 : 16, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
-          <Text style={{ color: '#D9B46A', fontSize: width < 560 ? 18 : 24, fontWeight: '700', fontFamily: 'Snell Roundhand, Georgia' }}>Zsazsy by night.</Text>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: 'rgba(26,15,17,0.5)' }}>
+          <Text style={{ color: '#FBF1EE', fontSize: width < 560 ? 11 : 13, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
+          <Text style={{ color: '#D9B46A', fontSize: width < 560 ? 14 : 18, fontWeight: '700', fontFamily: 'Snell Roundhand, Georgia' }}>Zsazsy by night.</Text>
         </View>
       </View>
     </View>
