@@ -11,6 +11,8 @@ import SalonHome from './src/screens/SalonHome';
 import AdminHome from './src/screens/AdminHome';
 import BookSheet from './src/components/BookSheet';
 import FreedPopup from './src/components/FreedPopup';
+import { Platform } from 'react-native';
+import { notify } from './src/components/ui';
 
 export default function App() {
   return (
@@ -48,6 +50,13 @@ function Main({ userId }) {
   const [booking, setBooking] = useState(null); // { salon, start, opening }
   const [version, setVersion] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
+  // Back from Stripe's card page
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const q = window.location.search;
+    if (/billing=ok/.test(q)) { notify('Thank you, dahling!', 'Your card is saved. Payments now go automatically each month.'); setTab('salon'); }
+    if (/billing=/.test(q)) window.history.replaceState(null, '', window.location.pathname);
+  }, []);
   const [adminSalon, setAdminSalon] = useState(null);
   useEffect(() => {
     if (!userId) { setIsAdmin(false); return; }

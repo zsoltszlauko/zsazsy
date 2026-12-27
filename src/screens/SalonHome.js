@@ -9,6 +9,8 @@ import { cityByName, useCities } from '../lib/cities';
 import { FREE_MONTHS, PRICES } from '../lib/pricing';
 import SalonSignup from './SalonSignup';
 import SalonCalendar from '../components/SalonCalendar';
+import SalonBilling from '../components/SalonBilling';
+import { billingState } from '../lib/billing';
 
 const toMin = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 const hhmm = (t) => String(t).slice(0, 5);
@@ -68,10 +70,12 @@ export default function SalonHome({ userId, onBack, salonId, backLabel = '‹ Ba
         <Chip small label="Calendar" on={tab === 'calendar'} onPress={() => setTab('calendar')} />
         <Chip small label="Details" on={tab === 'details'} onPress={() => setTab('details')} />
       </View>
+      {tab === 'day' && <SalonBilling compact salon={salon} />}
       {tab === 'day' && <DayView salon={salon} />}
       {tab === 'prices' && <PricesEditor salon={salon} onSaved={loadSalon} />}
       {tab === 'hours' && <HoursEditor salon={salon} onSaved={loadSalon} />}
       {tab === 'calendar' && <SalonCalendar salon={salon} />}
+      {tab === 'details' && <SalonBilling salon={salon} />}
       {tab === 'details' && <DetailsEditor salon={salon} isAdmin={isAdmin} onSaved={loadSalon} onDeleted={onBack} />}
     </ScrollView>
   );
@@ -486,6 +490,7 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
             <Text style={{ flex: 1, color: t.text }}>Visible to clients (approved)</Text>
             <Switch value={!!f.approved} onValueChange={(v) => set({ approved: v })} trackColor={{ true: t.brand, false: t.line }} thumbColor="#FFFFFF" activeThumbColor="#FFFFFF" />
           </View>
+          <AdminBilling salon={salon} onSaved={onSaved} />
         </Card>
       )}
       <Button label={saving ? 'Saving…' : 'Save details'} onPress={save} disabled={saving} />
@@ -494,6 +499,31 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
           <Text style={{ color: '#C0392B', fontWeight: '700' }}>Delete salon</Text>
         </Pressable>
       )}
+    </View>
+  );
+}
+
+// Admin only: see and set the salon's payment status by hand (e.g. someone paying by Zelle), or give more free time.
+function AdminBilling({ salon, onSaved }) {
+  const t = useTheme();
+  const b = billingState(salon);
+  const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '–');
+  async function patch(p, msg) {
+    const { error } = await supabase.from('salons').update(p).eq('id', salon.id);
+    if (error) notify('Couldn’t change', error.message); else { notify('Saved', msg); onSaved(); }
+  }
+  return (
+    <View style={{ gap: 8, marginTop: 6 }}>
+      <Muted>{salon.is_founding ? 'Founding salon' : 'Regular price'} · free until {fmt(salon.trial_ends_at)} · status: {b.phase}{salon.stripe_subscription_id ? ' · pays by card (Stripe)' : ''}</Muted>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {[['trial', 'Free months'], ['active', 'Paying'], ['past_due', 'Behind'], ['canceled', 'Canceled']].map(([k, l]) => (
+          <Chip key={k} small label={l} on={salon.sub_status === k} onPress={() => k !== salon.sub_status && patch({ sub_status: k, ...(k === 'canceled' ? { canceled_at: new Date().toISOString() } : {}) }, `Status set to “${l}”.`)} />
+        ))}
+      </View>
+      <Pressable onPress={() => { const base = Math.max(Date.now(), new Date(salon.trial_ends_at || Date.now()).getTime()); const d = new Date(base); d.setMonth(d.getMonth() + 1); patch({ trial_ends_at: d.toISOString() }, `Free until ${fmt(d)}.`); }}>
+        <Text style={{ color: t.brand, fontWeight: '700' }}>＋ Give one more free month</Text>
+      </Pressable>
+      {salon.stripe_subscription_id && <Muted style={{ fontSize: 12 }}>Card payments update this by themselves. Change it by hand only for salons paying another way.</Muted>}
     </View>
   );
 }

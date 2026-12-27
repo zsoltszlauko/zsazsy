@@ -7,6 +7,7 @@ import { Approvals } from './SalonHome';
 import { TIMEZONES, lookUpCity, reloadCities, useCities } from '../lib/cities';
 
 import { FOUNDING_SPOTS, PRICES } from '../lib/pricing';
+import { billingState } from '../lib/billing';
 const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1);
 const isoDay = (d) => d.toISOString().slice(0, 10);
 
@@ -30,7 +31,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
     const [p, b, s, a, st] = await Promise.all([
       supabase.from('profiles').select('id,name,source,role,created_at').order('created_at', { ascending: false }),
       supabase.from('bookings').select('id,client_id,salon_id,status,price_cents,from_freed,created_at,starts_at'),
-      supabase.from('salons').select('id,name,category,city,approved,is_sample,billing,created_at').order('created_at'),
+      supabase.from('salons').select('id,name,category,city,approved,is_sample,billing,created_at,approved_at,trial_ends_at,is_founding,sub_status,paid_until,canceled_at,stripe_subscription_id').order('created_at'),
       supabase.from('ad_spend').select('*').eq('month', m),
       supabase.from('settings').select('*'),
     ]);
@@ -162,12 +163,14 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
         <Button kind="secondary" label={saving ? 'Saving…' : 'Save ad spend'} onPress={saveSpend} disabled={saving} />
       </Card>
 
+      <SubscriptionStats salons={realSalons.filter((s) => s.approved)} />
+
       <Card style={{ gap: 8 }}>
         <H2>Salons</H2>
-        <Muted>{liveReal.length} live · {realSalons.length - liveReal.length} waiting · founding spots used {Math.min(FOUNDING_SPOTS, liveReal.length)} of {FOUNDING_SPOTS}. Tap a salon to change anything: prices, hours, free times, details, visibility.</Muted>
+        <Muted>{liveReal.length} live · {realSalons.length - liveReal.length} waiting · founding spots used {Math.min(FOUNDING_SPOTS, realSalons.filter((s) => s.is_founding).length)} of {FOUNDING_SPOTS}. Tap a salon to change anything: prices, hours, free times, details, visibility.</Muted>
         {liveReal.length > 0 && (() => {
           let mo = 0, yr = 0;
-          liveReal.forEach((s, i) => { const tier = i < FOUNDING_SPOTS ? 'founding' : 'regular'; if (s.billing === 'yearly') yr += PRICES[tier].yearly; else mo += PRICES[tier].monthly; });
+          liveReal.forEach((s) => { const tier = s.is_founding ? 'founding' : 'regular'; if (s.billing === 'yearly') yr += PRICES[tier].yearly; else mo += PRICES[tier].monthly; });
           return <Text style={{ color: t.text, fontWeight: '700' }}>After the free months: ${mo}/month + ${yr}/year in yearly plans (before tax)</Text>;
         })()}
         {realSalons.length === 0 && <Muted>No real salons yet.</Muted>}
@@ -175,7 +178,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
           <Pressable key={s.id} onPress={() => onOpenSalon(s.id)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, opacity: pressed ? 0.6 : 1 })}>
             <Text style={{ flex: 1, color: t.text }}>{s.name} <Text style={{ color: t.muted }}>· {CATS.find((c) => c[0] === s.category)?.[1]} · {s.city}</Text></Text>
             <Text style={{ color: s.approved ? t.brand : t.muted, fontSize: 12, fontWeight: '700' }}>
-              {s.is_sample ? (s.approved ? 'SAMPLE' : 'HIDDEN') : s.approved ? (() => { const tier = liveReal.indexOf(s) < FOUNDING_SPOTS ? 'founding' : 'regular'; const p = s.billing === 'yearly' ? `$${PRICES[tier].yearly}/YR` : `$${PRICES[tier].monthly}/MO`; return (tier === 'founding' ? 'FOUNDING ' : '') + p; })() : 'WAITING'}
+              {s.is_sample ? (s.approved ? 'SAMPLE' : 'HIDDEN') : s.approved ? (() => { const tier = s.is_founding ? 'founding' : 'regular'; const p = s.billing === 'yearly' ? `$${PRICES[tier].yearly}/YR` : `$${PRICES[tier].monthly}/MO`; const ph = billingState(s).phase; const tag = { trial: 'FREE', active: 'PAYING', past_due: 'BEHIND', expired: 'DIDN’T BUY', canceled: 'LEFT' }[ph] || ''; return `${tag} · ${tier === 'founding' ? 'FOUNDING ' : ''}${p}`; })() : 'WAITING'}
             </Text>
             <Text style={{ color: t.muted, fontSize: 18 }}>›</Text>
           </Pressable>
@@ -312,6 +315,47 @@ function CitiesAdmin({ salons }) {
       ) : (
         <Button kind="secondary" label={busy ? 'Looking it up…' : 'Find on the map'} onPress={find} disabled={busy || !name.trim() || state.trim().length < 2} />
       )}
+    </Card>
+  );
+}
+
+// After the free months: who stayed and pays, and who didn't buy.
+function SubscriptionStats({ salons }) {
+  const t = useTheme();
+  const now = Date.now();
+  const st = salons.map((s) => ({ s, b: billingState(s, now) }));
+  const trial = st.filter((x) => x.b.phase === 'trial');
+  const withCard = trial.filter((x) => x.b.hasCard).length;
+  const ended = st.filter((x) => x.s.trial_ends_at && new Date(x.s.trial_ends_at).getTime() <= now);
+  const paying = ended.filter((x) => x.b.phase === 'active' || x.b.phase === 'past_due');
+  const didntBuy = ended.filter((x) => x.b.phase === 'expired');
+  const leftLater = st.filter((x) => x.b.phase === 'canceled');
+  const behind = st.filter((x) => x.b.phase === 'past_due');
+  const pct = ended.length ? Math.round((paying.length / ended.length) * 100) : null;
+  const soon = trial.filter((x) => x.b.daysLeft <= 30).sort((a, b) => a.b.daysLeft - b.b.daysLeft);
+  const Box = ({ n, l, c }) => (
+    <View style={{ width: '31%', flexGrow: 1, backgroundColor: t.bg, borderRadius: 12, padding: 10 }}>
+      <Text style={{ color: c || t.text, fontSize: 22, fontWeight: '800' }}>{n}</Text>
+      <Text style={{ color: t.muted, fontSize: 12 }}>{l}</Text>
+    </View>
+  );
+  return (
+    <Card style={{ gap: 10 }}>
+      <H2>After the free months</H2>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Box n={trial.length} l={`In free months (${withCard} with card)`} />
+        <Box n={paying.length} l="Stayed and pay" c={t.brand} />
+        <Box n={didntBuy.length} l="Didn’t buy" />
+        <Box n={leftLater.length} l="Paid, then left" />
+        <Box n={behind.length} l="Behind on payment" />
+        <Box n={pct == null ? '–' : `${pct}%`} l="Stayed after free months" c={t.brand} />
+      </View>
+      {soon.length > 0 && <Text style={{ color: t.text, fontWeight: '700', marginTop: 4 }}>Free months ending soon</Text>}
+      {soon.map(({ s, b }) => (
+        <Text key={s.id} style={{ color: t.text }}>{s.name} <Text style={{ color: t.muted }}>· {b.daysLeft} day{b.daysLeft === 1 ? '' : 's'} left · {b.hasCard ? 'card saved ✓' : 'no card yet'}</Text></Text>
+      ))}
+      {didntBuy.length > 0 && <Muted style={{ fontSize: 13 }}>Didn’t buy: {didntBuy.map((x) => x.s.name).join(', ')}. They’re hidden from moms. A friendly call or one more free month often wins them back.</Muted>}
+      {!salons.length && <Muted>No approved real salons yet.</Muted>}
     </Card>
   );
 }

@@ -390,3 +390,43 @@ insert into public.cities (name, state, lat, lng) values
 
 -- How the salon pays after its free months: monthly, or once a year (two months free).
 alter table public.salons add column billing text not null default 'monthly' check (billing in ('monthly', 'yearly'));
+
+-- ============ Salon subscriptions: free months, founding spot, payment status (Stripe or by hand) ============
+alter table public.salons
+  add column approved_at timestamptz, add column trial_ends_at timestamptz,
+  add column is_founding boolean not null default false,
+  add column sub_status text not null default 'trial' check (sub_status in ('trial', 'active', 'past_due', 'canceled')),
+  add column paid_until timestamptz, add column canceled_at timestamptz,
+  add column stripe_customer_id text, add column stripe_subscription_id text;
+
+create or replace function public.salon_on_approve() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.approved and new.approved_at is null and not new.is_sample then
+    new.approved_at := now();
+    new.trial_ends_at := coalesce(new.trial_ends_at, now() + interval '3 months');
+    if (select count(*) from salons where is_founding and not is_sample and id <> new.id) < 13 then new.is_founding := true; end if;
+  end if;
+  return new;
+end $$;
+create trigger salons_on_approve before insert or update of approved on public.salons for each row execute function public.salon_on_approve();
+
+create or replace function public.salon_protect_billing() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r text := coalesce(auth.role(), '');
+begin
+  if is_admin() or r = 'service_role' or (r = '' and session_user = 'postgres') then return new; end if;
+  if tg_op = 'INSERT' then
+    new.approved_at := null; new.trial_ends_at := null; new.is_founding := false; new.sub_status := 'trial';
+    new.paid_until := null; new.canceled_at := null; new.stripe_customer_id := null; new.stripe_subscription_id := null;
+    return new;
+  end if;
+  new.approved_at := old.approved_at; new.trial_ends_at := old.trial_ends_at; new.is_founding := old.is_founding;
+  new.sub_status := old.sub_status; new.paid_until := old.paid_until; new.canceled_at := old.canceled_at;
+  new.stripe_customer_id := old.stripe_customer_id; new.stripe_subscription_id := old.stripe_subscription_id;
+  return new;
+end $$;
+create trigger salons_protect_billing before insert or update on public.salons for each row execute function public.salon_protect_billing();
+revoke execute on function public.salon_on_approve() from public, anon, authenticated;
+revoke execute on function public.salon_protect_billing() from public, anon, authenticated;
+-- Edge functions: billing (Stripe checkout + billing portal), stripe-webhook (status sync). Secrets: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SITE_URL.
