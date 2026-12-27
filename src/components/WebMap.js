@@ -57,7 +57,7 @@ export default function WebMap({ cityList, salons = [], counts = {}, sel, onPick
       layer.current = L.layerGroup().addTo(m);
       map.current = m;
       drawRef.current && drawRef.current();
-      setTimeout(() => m.invalidateSize(), 50);
+      setTimeout(() => { if (!map.current) return; m.invalidateSize(); fitKey.current = ''; drawRef.current && drawRef.current(); }, 80);
     }).catch(() => !off && setFailed(true));
     return () => { off = true; if (map.current) { map.current.remove(); map.current = null; } };
   }, []);
@@ -96,7 +96,7 @@ export default function WebMap({ cityList, salons = [], counts = {}, sel, onPick
     const key = pts.map((p) => p.join(',')).join('|');
     if (key === fitKey.current) return; // only re-frame when what is shown changes, not on a tap
     fitKey.current = key;
-    if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.18), { maxZoom: 13, animate: false });
+    if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.08), { maxZoom: 13, animate: false });
     else m.setView([33.105, -96.74], 11);
   }
 
