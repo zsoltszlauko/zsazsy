@@ -79,7 +79,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       {!loading && !salons.length && (
         <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 12 }}>
           <Card style={{ gap: 6, paddingRight: winW >= 640 ? 230 : undefined, minHeight: winW >= 640 ? 124 : undefined, justifyContent: 'center' }}>
-            {winW >= 640 && <Image source={require('../../assets/flag.png')} style={{ position: 'absolute', right: 24, top: 10, width: 180, height: 104, transform: [{ rotate: '-3deg' }] }} accessibilityLabel="American flag" />}
+            {winW >= 640 && <Image source={require('../../assets/flag.png')} style={{ position: 'absolute', right: 26, top: 12, width: 180, height: 99, transform: [{ rotate: '-4deg' }] }} accessibilityLabel="American flag" />}
             <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 34, color: t.gold, fontWeight: '700' }}>Coming soon, dahling.</Text>
             <Muted>We’re signing up the best salons in {names} right now. Be the first to grab their freed-up times.</Muted>
           </Card>
