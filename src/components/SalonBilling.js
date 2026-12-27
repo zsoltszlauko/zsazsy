@@ -18,8 +18,21 @@ export default function SalonBilling({ salon, compact, onChanged }) {
   if (b.phase === 'sample' || b.phase === 'waiting') return null;
   const zelle = salon.pay_method === 'zelle' || (!AUTO_PAY && !salon.stripe_subscription_id);
   const hasStripe = !zelle && (b.phase === 'active' || b.phase === 'past_due' || (b.phase === 'trial' && b.hasCard));
+  // On the salon's day view: always say how long it's free and what comes after; louder in the last 14 days.
+  if (compact && b.phase === 'trial') {
+    const soon = b.daysLeft <= 14;
+    return (
+      <View style={{ borderRadius: 14, borderWidth: soon ? 2 : 1, borderColor: soon ? t.brand : t.gold, backgroundColor: soon ? t.pink : t.card, paddingHorizontal: 14, paddingVertical: 10, gap: 2 }}>
+        <Text style={{ color: soon ? t.pinkText : t.text, fontWeight: '800', fontSize: 15 }}>
+          {soon ? '⏰ ' : '🎁 '}Free until {fmt(salon.trial_ends_at)} · {b.daysLeft} day{b.daysLeft === 1 ? '' : 's'} left
+        </Text>
+        <Text style={{ color: soon ? t.pinkText : t.muted, fontSize: 14 }}>
+          Then {priceText(salon)} + tax{salon.is_founding ? ', locked in for life as a founding salon' : ''}. {soon ? 'Open Details to choose how you’ll pay.' : 'We’ll remind you before it starts.'}
+        </Text>
+      </View>
+    );
+  }
   if (compact && (b.phase === 'active' || hasStripe || zelle) && b.phase !== 'past_due') return null;
-  if (compact && b.phase === 'trial' && b.daysLeft > 14) return null;
 
   async function go(action) {
     setBusy(true);

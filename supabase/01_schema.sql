@@ -437,3 +437,31 @@ alter table public.salons add column pay_method text not null default 'stripe' c
 -- Massage category
 alter table public.salons drop constraint if exists salons_category_check;
 alter table public.salons add constraint salons_category_check check (category in ('nails','hair','barber','skin','lash','massage'));
+
+-- New salons go live right away: no waiting for an admin.
+alter table public.salons alter column approved set default true;
+
+drop policy if exists "owner adds salon" on public.salons;
+create policy "owner adds salon" on public.salons for insert with check (owner_id = auth.uid());
+
+create or replace function public.salon_protect_billing() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r text := coalesce(auth.role(), '');
+begin
+  if is_admin() or r = 'service_role' or (r = '' and session_user = 'postgres') then return new; end if;
+  if tg_op = 'INSERT' then
+    new.approved_at := null; new.trial_ends_at := null; new.is_founding := false; new.sub_status := 'trial';
+    new.paid_until := null; new.canceled_at := null; new.stripe_customer_id := null; new.stripe_subscription_id := null;
+    new.is_sample := false; new.approved := true;
+    -- Live at once: the 3 free months start now, and the first 13 real salons are founding salons.
+    new.approved_at := now();
+    new.trial_ends_at := now() + interval '3 months';
+    if (select count(*) from salons where is_founding and not is_sample) < 13 then new.is_founding := true; end if;
+    return new;
+  end if;
+  new.approved_at := old.approved_at; new.trial_ends_at := old.trial_ends_at; new.is_founding := old.is_founding;
+  new.sub_status := old.sub_status; new.paid_until := old.paid_until; new.canceled_at := old.canceled_at;
+  new.stripe_customer_id := old.stripe_customer_id; new.stripe_subscription_id := old.stripe_subscription_id;
+  return new;
+end $$;
+revoke execute on function public.salon_protect_billing() from public, anon, authenticated;

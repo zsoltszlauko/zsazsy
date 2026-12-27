@@ -59,7 +59,7 @@ export default function SalonHome({ userId, onBack, salonId, backLabel = '‹ Ba
         <Muted>{CATS.find((c) => c[0] === salon.category)?.[1]} · {salon.city} · {salon.chairs} chair{salon.chairs > 1 ? 's' : ''}</Muted>
         {!salon.approved && (
           <View style={{ alignSelf: 'flex-start', backgroundColor: t.pink, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginTop: 6 }}>
-            <Text style={{ color: t.pinkText, fontWeight: '700', fontSize: 13 }}>Waiting for approval · clients can’t see you yet</Text>
+            <Text style={{ color: t.pinkText, fontWeight: '700', fontSize: 13 }}>Hidden from clients · contact hello@zsazsy.com</Text>
           </View>
         )}
       </View>

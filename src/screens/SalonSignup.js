@@ -9,7 +9,7 @@ import { Button, Card, Chip, H1, Muted } from '../components/ui';
 import { NameFields, signInGuest } from '../components/NameFields';
 
 // A salon adds itself in one short form. Hours and services start from sensible
-// defaults and can be changed right away. Zsazsy approves the salon before clients see it.
+// defaults and can be changed right away. The salon goes live right away; the 3 free months start now.
 export default function SalonSignup({ userId, onDone }) {
   const t = useTheme();
   const wide = useWindowDimensions().width >= 720;
