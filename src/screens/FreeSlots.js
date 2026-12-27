@@ -18,6 +18,8 @@ import { Card, Chip, ChipRow, H1, H2, Muted } from '../components/ui';
 
 export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
   const t = useTheme();
+  const { width: winW } = useWindowDimensions();
+  const texW = winW >= 1000 ? 170 : winW >= 640 ? 120 : 64;
   const cityList = useCities();
   const CITIES = cityList.map((c) => c.name);
   const names = joinNames(cityList);
@@ -69,7 +71,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
             <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 36, color: t.gold, fontWeight: '700' }}>Zsazsy</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <Image source={require('../../assets/texas.png')} style={{ width: 72, height: 68, marginRight: 6 }} accessibilityLabel="Map of Texas with a kiss" />
+          <Image source={require('../../assets/texas.png')} style={{ width: texW, height: Math.round(texW * 0.94), marginRight: winW >= 1000 ? Math.round(winW * 0.12) : 6 }} accessibilityLabel="Map of Texas with a kiss" />
           {onAdmin && (
             <Pressable onPress={onAdmin} accessibilityRole="button" style={({ pressed }) => ({ justifyContent: 'center', borderWidth: 1, borderColor: t.gold, backgroundColor: t.card, borderRadius: 18, paddingHorizontal: 12, height: 36, opacity: pressed ? 0.7 : 1 })}>
               <Text style={{ color: t.gold, fontSize: 14, fontWeight: '700' }}>Admin</Text>
