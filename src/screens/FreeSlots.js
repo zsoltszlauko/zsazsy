@@ -66,10 +66,10 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Image source={require('../../assets/texas-kiss.png')} style={{ width: 38, height: 47, marginRight: 8 }} accessibilityLabel="Texas with a kiss" />
             <Text style={{ fontFamily: 'Snell Roundhand', fontSize: 36, color: t.gold, fontWeight: '700' }}>Zsazsy</Text>
           </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <Image source={require('../../assets/texas.png')} style={{ width: 72, height: 68, marginRight: 6 }} accessibilityLabel="Map of Texas with a kiss" />
           {onAdmin && (
             <Pressable onPress={onAdmin} accessibilityRole="button" style={({ pressed }) => ({ justifyContent: 'center', borderWidth: 1, borderColor: t.gold, backgroundColor: t.card, borderRadius: 18, paddingHorizontal: 12, height: 36, opacity: pressed ? 0.7 : 1 })}>
               <Text style={{ color: t.gold, fontSize: 14, fontWeight: '700' }}>Admin</Text>
