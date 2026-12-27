@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { alertSalon } from '../lib/push';
 import { ReviewList } from './Reviews';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -51,6 +52,7 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
     }).select('id,starts_at,ends_at').single();
     if (error) { setState('pick'); setErr(error.message); return; }
     setBooked(made);
+    alertSalon(made.id);
     setState('done');
     onBooked?.();
   }

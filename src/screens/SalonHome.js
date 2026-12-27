@@ -11,6 +11,7 @@ import { FREE_MONTHS, PRICES } from '../lib/pricing';
 import SalonSignup from './SalonSignup';
 import BrandBar from '../components/BrandBar';
 import { SalonShareCard } from '../components/ShareCard';
+import PushCard from '../components/PushCard';
 import SalonCalendar from '../components/SalonCalendar';
 import SalonBilling from '../components/SalonBilling';
 import { billingState } from '../lib/billing';
@@ -72,6 +73,7 @@ export default function SalonHome({ userId, onBack, salonId, backLabel = '‹ Ba
         <Chip small label="Details" on={tab === 'details'} onPress={() => setTab('details')} />
       </View>
       {tab === 'day' && <SalonBilling compact salon={salon} onChanged={loadSalon} />}
+      {tab === 'day' && !salonId && <PushCard userId={userId} salon />}
       {tab === 'day' && <SalonShareCard salon={salon} />}
       {tab === 'day' && <DayView salon={salon} />}
       {tab === 'prices' && <PricesEditor salon={salon} onSaved={loadSalon} />}

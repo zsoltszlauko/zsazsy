@@ -1,5 +1,5 @@
 import AddToCalendar from '../components/AddToCalendar';
-import { announceFreeTimes } from '../lib/push';
+import { alertSalon, announceFreeTimes } from '../lib/push';
 import { RateSheet, Stars } from '../components/Reviews';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -35,7 +35,7 @@ export default function MyBookings({ userId, version, onChanged }) {
     );
     if (!ok) return;
     const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', b.id);
-    if (error) notify('Couldn’t cancel', error.message); else announceFreeTimes(b.salon_id);
+    if (error) notify('Couldn’t cancel', error.message); else { announceFreeTimes(b.salon_id); alertSalon(b.id, true); }
     load(); onChanged?.();
   }
 

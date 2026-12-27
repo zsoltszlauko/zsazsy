@@ -38,6 +38,12 @@ export async function turnOnPush(userId) {
   return 'on';
 }
 
+// Tell the salon owner's phone about a booking (or a cancellation). Announced once per booking.
+export function alertSalon(bookingId, cancelled = false) {
+  if (!bookingId) return;
+  supabase.functions.invoke('push', { body: { booking_id: bookingId, cancelled } }).catch(() => {});
+}
+
 // Tell moms about a salon's new free times (safe to call often: each time is announced once).
 export function announceFreeTimes(salonId) {
   if (!salonId) return;
