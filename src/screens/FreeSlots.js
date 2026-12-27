@@ -231,24 +231,19 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs }) {
   const small = winW < 560;
   const c = night ? HERO.night : HERO.day;
   return (
-    <View style={{ margin: 16, marginBottom: 4, borderRadius: 22, overflow: 'hidden', backgroundColor: c.bg, borderWidth: 1, borderColor: c.line }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 14 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Image source={TEXAS} style={{ width: small ? 40 : 54, height: small ? 38 : 51 }} accessibilityLabel="Map of Texas with a kiss" />
-          <Text style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 28 : 36, color: c.logo, fontWeight: '700' }}>Zsazsy</Text>
-        </View>
-        <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} />
+    <View style={{ marginHorizontal: 16, marginTop: 12, marginBottom: 4, borderRadius: 18, backgroundColor: c.bg, borderWidth: 1, borderColor: c.line, paddingHorizontal: small ? 12 : 18, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: small ? 8 : 14, flexWrap: 'wrap' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Image source={TEXAS} style={{ width: small ? 32 : 40, height: small ? 30 : 38 }} accessibilityLabel="Map of Texas with a kiss" />
+        <Text style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 24 : 30, color: c.logo, fontWeight: '700' }}>Zsazsy</Text>
       </View>
-      <View style={{ flexDirection: 'row' }}>
-        <View style={{ flex: 1, paddingHorizontal: small ? 18 : 32, paddingTop: 14, paddingBottom: small ? 20 : 28, justifyContent: 'center', gap: small ? 8 : 12 }}>
-          <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: small ? 16 : 22, color: c.kicker }}>Mama by day.</Text>
-          <Text style={{ fontFamily: SERIF, fontSize: small ? 34 : 56, lineHeight: small ? 38 : 60, color: c.title, fontWeight: '700' }}>Zsazsy{'\n'}by night.</Text>
-          <Text style={{ fontSize: small ? 13 : 16, color: c.body, lineHeight: small ? 19 : 24 }}>{line} Pick a time, book in two taps, dahling.</Text>
-          <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ alignSelf: 'flex-start', backgroundColor: c.btn, paddingHorizontal: small ? 16 : 24, paddingVertical: small ? 10 : 13, borderRadius: 26, marginTop: 4, opacity: pressed ? 0.85 : 1 })}>
-            <Text style={{ color: c.btnText, fontWeight: '700', fontSize: small ? 14 : 16 }}>Get first dibs, dahling</Text>
-          </Pressable>
-        </View>
-      </View>
+      {winW >= 760 && <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 17, color: c.kicker }}>Mama by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
+      <View style={{ flex: 1 }} />
+      {!small && (
+        <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ backgroundColor: c.btn, paddingHorizontal: 16, height: 36, justifyContent: 'center', borderRadius: 18, opacity: pressed ? 0.85 : 1 })}>
+          <Text style={{ color: c.btnText, fontWeight: '700', fontSize: 14 }}>Get first dibs</Text>
+        </Pressable>
+      )}
+      <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} />
     </View>
   );
 }
