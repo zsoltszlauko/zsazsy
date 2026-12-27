@@ -1,6 +1,6 @@
 import { Linking, Platform } from 'react-native';
 import { supabase } from './supabase';
-import { PRICES } from './pricing';
+import { AUTO_PAY, PRICES } from './pricing';
 
 const DAY = 86400e3;
 
@@ -9,7 +9,7 @@ export function billingState(s, now = Date.now()) {
   if (s.is_sample) return { phase: 'sample', live: true };
   if (!s.approved || !s.trial_ends_at) return { phase: 'waiting', live: false };
   const end = new Date(s.trial_ends_at).getTime();
-  if (s.pay_method === 'zelle' && s.sub_status !== 'canceled') {
+  if ((s.pay_method === 'zelle' || (!AUTO_PAY && !s.stripe_subscription_id)) && s.sub_status !== 'canceled') {
     const paid = s.paid_until ? new Date(s.paid_until).getTime() : 0;
     if (paid > now) return { phase: 'active', live: true, zelle: true };
     if (end > now) return { phase: 'trial', live: true, daysLeft: Math.ceil((end - now) / DAY), zelle: true };

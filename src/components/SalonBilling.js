@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { ZELLE, billingState, openBilling, priceAmount, priceText, zelleMemo } from '../lib/billing';
 import { useTheme } from '../lib/theme';
 import { Button, Card, Muted, notify } from './ui';
+import { AUTO_PAY } from '../lib/pricing';
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const QR = require('../../assets/zelle-qr.png');
@@ -15,7 +16,7 @@ export default function SalonBilling({ salon, compact, onChanged }) {
   const [choose, setChoose] = useState(false);
   const b = billingState(salon);
   if (b.phase === 'sample' || b.phase === 'waiting') return null;
-  const zelle = salon.pay_method === 'zelle';
+  const zelle = salon.pay_method === 'zelle' || (!AUTO_PAY && !salon.stripe_subscription_id);
   const hasStripe = !zelle && (b.phase === 'active' || b.phase === 'past_due' || (b.phase === 'trial' && b.hasCard));
   if (compact && (b.phase === 'active' || hasStripe || zelle) && b.phase !== 'past_due') return null;
   if (compact && b.phase === 'trial' && b.daysLeft > 14) return null;
@@ -71,7 +72,7 @@ export default function SalonBilling({ salon, compact, onChanged }) {
           <Text selectable style={{ color: t.brand, fontWeight: '800', fontSize: 18, letterSpacing: 1 }}>{zelleMemo(salon)}</Text>
         </View>
         <Muted style={{ fontSize: 13 }}>Tip: in your bank app, set this up as a recurring {salon.billing === 'yearly' ? 'yearly' : 'monthly'} Zelle payment, so you never have to think about it. Scan the code with your bank app, or send to the email above.</Muted>
-        <Pressable onPress={() => setChoose(true)}><Text style={{ color: t.brand, fontWeight: '700' }}>Switch to automatic payment</Text></Pressable>
+        {AUTO_PAY && <Pressable onPress={() => setChoose(true)}><Text style={{ color: t.brand, fontWeight: '700' }}>Switch to automatic payment</Text></Pressable>}
       </Card>
     );
   }

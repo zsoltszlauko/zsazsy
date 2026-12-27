@@ -6,7 +6,7 @@ import { Button, Card, Chip, H1, H2, Muted, confirmAsk, notify } from '../compon
 import { Approvals } from './SalonHome';
 import { TIMEZONES, lookUpCity, reloadCities, useCities } from '../lib/cities';
 
-import { FOUNDING_SPOTS, PRICES } from '../lib/pricing';
+import { AUTO_PAY, FOUNDING_SPOTS, PRICES } from '../lib/pricing';
 import { billingState, priceAmount, zelleMemo } from '../lib/billing';
 const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1);
 const isoDay = (d) => d.toISOString().slice(0, 10);
@@ -164,7 +164,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
       </Card>
 
       <SubscriptionStats salons={realSalons.filter((s) => s.approved)} />
-      <ZellePayments salons={realSalons.filter((s) => s.approved && s.pay_method === 'zelle')} onChanged={load} />
+      <ZellePayments salons={realSalons.filter((s) => s.approved && (s.pay_method === 'zelle' || (!AUTO_PAY && !s.stripe_subscription_id)))} onChanged={load} />
 
       <Card style={{ gap: 8 }}>
         <H2>Salons</H2>
