@@ -86,11 +86,19 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
             <Text style={{ fontSize: 16, color: t.text, fontWeight: '600' }}>Free beauty slots pop up, synced to your calendar. Tap, book, glow.</Text>
             <Muted>Launching soon in {names} — be the first to grab freed-up times.</Muted>
           </Card>
-          {WEB && (
+          {WEB ? (
             <MapRow t={t} style={{ marginHorizontal: 0, marginVertical: 0 }}>
               {(h) => <WebMap cityList={cityList} dark={t.bg === '#140A0C'} height={h} />}
             </MapRow>
-          )}
+          ) : MapView && Marker && cityList.length ? (
+            <View style={{ height: 260, padding: 8, borderRadius: 20, borderWidth: 1, borderColor: t.gold, backgroundColor: t.card }}>
+              <View style={{ flex: 1, borderRadius: 14, overflow: 'hidden' }}>
+                <MapView style={StyleSheet.absoluteFill} initialRegion={regionFor(cityList)} showsPointsOfInterest={false}>
+                  {cityList.map((c) => <Marker key={c.name} coordinate={{ latitude: c.lat, longitude: c.lng }} title={c.name} pinColor="#8E1B32" />)}
+                </MapView>
+              </View>
+            </View>
+          ) : null}
           <DibsWithMama t={t} userId={userId} />
           <PushCard userId={userId} />
           <MomShareCard userId={userId} />
@@ -275,7 +283,7 @@ function Mama({ t, big }) {
       <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: 'rgba(26,15,17,0.5)' }}>
         <Text style={{ color: '#FBF1EE', fontSize: big ? 17 : 14, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
-        <Text style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: 'Snell Roundhand, Georgia' }}>Zsazsy by night.</Text>
+        <Text style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: Platform.OS === 'web' ? 'Snell Roundhand, Georgia' : Platform.OS === 'ios' ? 'Snell Roundhand' : 'serif' }}>Zsazsy by night.</Text>
       </View>
     </View>
   );
@@ -284,8 +292,7 @@ function Mama({ t, big }) {
 // First dibs form, with the mama beside it on the website.
 function DibsWithMama({ t, userId }) {
   const { width } = useWindowDimensions();
-  if (!WEB) return <FirstDibs userId={userId} />;
-  if (width < 720) return <View style={{ gap: 12 }}><View style={{ height: 320 }}><Mama t={t} /></View><FirstDibs userId={userId} /></View>;
+  if (!WEB || width < 720) return <View style={{ gap: 12 }}><View style={{ height: 260 }}><Mama t={t} /></View><FirstDibs userId={userId} /></View>;
   return (
     <View style={{ flexDirection: 'row', gap: 14, alignItems: 'stretch' }}>
       <View style={{ flex: 1.4 }}><FirstDibs userId={userId} /></View>
