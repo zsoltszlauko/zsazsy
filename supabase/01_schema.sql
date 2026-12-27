@@ -469,3 +469,7 @@ revoke execute on function public.salon_protect_billing() from public, anon, aut
 -- Notes for clients: one for the whole salon, one per offered time.
 alter table public.salons add column if not exists note text check (note is null or length(note) <= 300);
 alter table public.openings add column if not exists note text check (note is null or length(note) <= 200);
+
+-- Website visits (one per device per day) and admin stats: see migration site_visits.
+-- Founding salons lose $19-for-life when they cancel or stop paying (5 days grace); spot reopens.
+-- See migration founding_lost_on_cancel: expire_founding() runs daily via pg_cron, trigger salons_zz_founding_on_cancel, founding_taken().

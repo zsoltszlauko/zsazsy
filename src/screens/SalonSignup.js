@@ -25,8 +25,7 @@ export default function SalonSignup({ userId, onDone }) {
 
   // The first 13 real salons are founding salons.
   useEffect(() => {
-    supabase.from('salons').select('id', { count: 'exact', head: true }).eq('is_sample', false)
-      .then(({ count }) => { if (count != null) setSpotsLeft(Math.max(0, 13 - count)); });
+    supabase.rpc('founding_taken').then(({ data }) => { if (data != null) setSpotsLeft(Math.max(0, FOUNDING_SPOTS - data)); });
   }, []);
   const [err, setErr] = useState(null);
   const [you, setYou] = useState('');
@@ -91,7 +90,7 @@ export default function SalonSignup({ userId, onDone }) {
           <Text style={{ color: t.text, fontSize: 17 }}>
             <Text style={{ fontWeight: '800', color: t.gold }}>{FREE_MONTHS} months free</Text>, then <Text style={{ fontWeight: '800', color: t.brand }}>${PRICES.founding.monthly}/month for life</Text> <Text style={{ color: t.muted, fontSize: 14 }}>+ tax</Text>
           </Text>
-          <Muted>The first {FOUNDING_SPOTS} salons lock in this price forever. After that it’s ${PRICES.regular.monthly}/month. Pay yearly and get 2 months free.</Muted>
+          <Muted>The first {FOUNDING_SPOTS} salons keep this price for as long as they stay with us. After that it’s ${PRICES.regular.monthly}/month. Pay yearly and get 2 months free (${PRICES.founding.yearly}/year).</Muted>
         </View>
 
         <Text style={{ fontFamily: 'Georgia', fontSize: 22, fontWeight: '700', color: t.text, marginTop: 8 }}>Add your salon</Text>

@@ -27,7 +27,7 @@ export default function SalonBilling({ salon, compact, onChanged }) {
           {soon ? '⏰ ' : '🎁 '}Free until {fmt(salon.trial_ends_at)} · {b.daysLeft} day{b.daysLeft === 1 ? '' : 's'} left
         </Text>
         <Text style={{ color: soon ? t.pinkText : t.muted, fontSize: 14 }}>
-          Then {priceText(salon)} + tax{salon.is_founding ? ', locked in for life as a founding salon' : ''}. {soon ? 'Open Details to choose how you’ll pay.' : 'We’ll remind you before it starts.'}
+          Then {priceText(salon)} + tax{salon.is_founding ? ', your founding price for as long as you stay' : ''}. {soon ? 'Open Details to choose how you’ll pay.' : 'We’ll remind you before it starts.'}
         </Text>
       </View>
     );
