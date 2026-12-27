@@ -88,7 +88,7 @@ export default function SalonSignup({ userId, onDone }) {
             )}
           </View>
           <Text style={{ color: t.text, fontSize: 17 }}>
-            <Text style={{ fontWeight: '800', color: t.gold }}>{FREE_MONTHS} months free</Text>, then <Text style={{ fontWeight: '800', color: t.brand }}>${PRICES.founding.monthly}/month for life</Text> <Text style={{ color: t.muted, fontSize: 14 }}>+ tax</Text>
+            <Text style={{ fontWeight: '800', color: t.gold }}>{FREE_MONTHS} months free</Text>, then <Text style={{ fontWeight: '800', color: t.brand }}>${PRICES.founding.monthly}/month, locked in while you stay</Text> <Text style={{ color: t.muted, fontSize: 14 }}>+ tax</Text>
           </Text>
           <Muted>The first {FOUNDING_SPOTS} salons keep this price for as long as they stay with us. After that it’s ${PRICES.regular.monthly}/month. Pay yearly and get 2 months free (${PRICES.founding.yearly}/year).</Muted>
         </View>
