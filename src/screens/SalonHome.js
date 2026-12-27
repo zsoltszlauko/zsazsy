@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import ChatSheet from '../components/ChatSheet';
 import { announceFreeTimes } from '../lib/push';
 import { Modal, Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
@@ -92,6 +93,7 @@ function DayView({ salon }) {
   const [bookings, setBookings] = useState([]);
   const [openings, setOpenings] = useState([]);
   const [postFrom, setPostFrom] = useState(null); // minutes after midnight, or null when the sheet is closed
+  const [chat, setChat] = useState(null); // the booking whose chat is open
   const tz = salon.timezone;
   const d = localDay(day, tz);
   const hours = salon.salon_hours.find((h) => h.weekday === d.wd);
@@ -193,6 +195,9 @@ function DayView({ salon }) {
               <View key={b.id} style={{ backgroundColor: t.card, borderRadius: 12, borderWidth: 1, borderColor: b.from_freed ? t.pink : t.line, padding: 10 }}>
                 <Text style={{ color: t.text, fontWeight: '700' }}>{b.profiles?.name || 'Client'} · {b.services?.name}</Text>
                 <Text style={{ color: t.muted, fontSize: 13 }}>until {fmtTime(b.ends_at, tz)} · {money(b.price_cents)}{b.from_freed ? ' · from a freed slot' : ''}</Text>
+                <Pressable onPress={() => setChat(b)} hitSlop={6} style={{ marginTop: 6, alignSelf: 'flex-start' }}>
+                  <Text style={{ color: t.brand, fontWeight: '700', fontSize: 14 }}>💬 Message {b.profiles?.name?.split(' ')[0] || 'client'}</Text>
+                </Pressable>
               </View>
             ))}
             {r.opening ? (
@@ -210,6 +215,7 @@ function DayView({ salon }) {
           </View>
         </View>
       ))}
+      {chat && <ChatSheet bookingId={chat.id} title={chat.profiles?.name || 'Client'} subtitle={`${chat.services?.name || ''} · ${fmtTime(chat.starts_at, tz)}`} me={salon.owner_id} onClose={() => setChat(null)} />}
       {postFrom != null && hours && (
         <PostSheet tz={tz} dayLabel={day ? 'Tomorrow' : 'Today'} from0={postFrom} opens={toMin(hours.opens)} closes={toMin(hours.closes)}
           nowMin={localNowMin(tz, day)} minDur={minDur} onClose={() => setPostFrom(null)}

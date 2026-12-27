@@ -1,4 +1,5 @@
 import AddToCalendar from '../components/AddToCalendar';
+import ChatSheet from '../components/ChatSheet';
 import { alertSalon, announceFreeTimes } from '../lib/push';
 import { RateSheet, Stars } from '../components/Reviews';
 import { useCallback, useEffect, useState } from 'react';
@@ -40,6 +41,7 @@ export default function MyBookings({ userId, version, onChanged }) {
   }
 
   const [rating, setRating] = useState(null); // { b, stars }
+  const [chat, setChat] = useState(null); // the booking whose chat is open
   async function rate(b, stars, body) {
     const { error } = await supabase.from('reviews').insert({ booking_id: b.id, salon_id: b.salon_id, client_id: userId, rating: stars, body: body || null });
     if (error) { notify('Couldn’t save', error.message); return; }
@@ -64,6 +66,9 @@ export default function MyBookings({ userId, version, onChanged }) {
           <Text style={{ color: t.text, fontSize: 16, marginTop: 4 }}>{b.services.name} · {money(b.price_cents)}</Text>
           <Muted>{b.salons.name} · {b.salons.address}</Muted>
           <View style={{ marginTop: 12 }}><AddToCalendar compact booking={{ id: b.id, start: b.starts_at, end: b.ends_at, service: b.services.name, salon: b.salons.name, address: b.salons.address, city: b.salons.city }} /></View>
+          <Pressable onPress={() => setChat(b)} style={({ pressed }) => ({ marginTop: 12, alignSelf: 'flex-start', borderWidth: 1, borderColor: t.gold, borderRadius: 18, paddingHorizontal: 14, height: 36, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+            <Text style={{ color: t.text, fontWeight: '700' }}>💬 Message the salon</Text>
+          </Pressable>
           <Pressable onPress={() => cancel(b)} style={{ marginTop: 12, alignSelf: 'flex-start' }}>
             <Text style={{ color: t.brand, fontWeight: '700', fontSize: 15 }}>Can’t make it? Free up my slot</Text>
           </Pressable>
@@ -94,6 +99,7 @@ export default function MyBookings({ userId, version, onChanged }) {
       {userId && <Pressable onPress={async () => { if (await confirmAsk('Sign out?', 'In this test version you’ll start again as a new guest, and your current bookings won’t show here any more.', 'Sign out')) supabase.auth.signOut(); }} style={{ marginTop: 30, alignSelf: 'center' }}>
         <Text style={{ color: t.muted, fontSize: 14, textDecorationLine: 'underline' }}>Sign out</Text>
       </Pressable>}
+    {chat && <ChatSheet bookingId={chat.id} title={chat.salons.name} subtitle={`${chat.services.name} · ${fmtDay(chat.starts_at, chat.salons.timezone)} ${fmtTime(chat.starts_at, chat.salons.timezone)}`} me={userId} onClose={() => setChat(null)} />}
     {rating && <RateSheet booking={rating.b} initial={rating.stars} onClose={() => setRating(null)} onSave={(s, body) => rate(rating.b, s, body)} />}
     </ScrollView>
   );

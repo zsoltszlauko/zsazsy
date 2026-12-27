@@ -59,6 +59,24 @@ async function bookingAlert(id: string, cancelled: boolean) {
   return { sent: await sendTo(subs, payload) };
 }
 
+// A chat message between a mama and her salon pops up on the other one's phone. Each message once.
+async function messageAlert(id: string) {
+  const { data: m } = await db.from('messages').update({ pushed_at: new Date().toISOString() }).eq('id', id).is('pushed_at', null)
+    .select('id,body,sender_id,booking_id').maybeSingle();
+  if (!m) return { sent: 0 };
+  const { data: b } = await db.from('bookings').select('client_id,salons(name,owner_id)').eq('id', m.booking_id).maybeSingle();
+  if (!b) return { sent: 0 };
+  const salon = (b as any).salons;
+  const fromSalon = m.sender_id === salon.owner_id;
+  const to = fromSalon ? b.client_id : salon.owner_id;
+  const { data: who } = await db.from('profiles').select('name').eq('id', m.sender_id).maybeSingle();
+  const name = fromSalon ? salon.name : (who?.name || 'A mama').split(' ')[0];
+  const { data: subs } = await db.from('push_subs').select('endpoint,p256dh,auth').eq('user_id', to);
+  if (!subs?.length) return { sent: 0 };
+  const text = m.body.length > 110 ? m.body.slice(0, 107) + '…' : m.body;
+  return { sent: await sendTo(subs, JSON.stringify({ title: `💬 ${name}`, body: text, url: 'https://zsazsy.com/', tag: `zsm-${m.booking_id}` })) };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
@@ -67,6 +85,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     webpush.setVapidDetails('mailto:hello@zsazsy.com', k.publicKey, k.privateKey);
     if (body.booking_id) return json(await bookingAlert(String(body.booking_id), !!body.cancelled));
+    if (body.message_id) return json(await messageAlert(String(body.message_id)));
     const { salon_id } = body;
     if (!salon_id || typeof salon_id !== 'string') return json({ error: 'salon_id needed' }, 400);
 
