@@ -84,7 +84,7 @@ export default function SalonSignup({ userId, onDone }) {
             <Text style={{ fontFamily: 'Georgia', fontSize: 20, fontWeight: '700', color: t.text }}>Founding salon</Text>
             {spotsLeft != null && (
               <View style={{ backgroundColor: spotsLeft > 0 ? t.brand : t.muted, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 }}>
-                <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>{spotsLeft > 0 ? `Only ${spotsLeft} of ${FOUNDING_SPOTS} spots left` : 'All founding spots taken'}</Text>
+                <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>{spotsLeft > 0 ? `${spotsLeft <= 5 ? "Only " : ""}${spotsLeft} of ${FOUNDING_SPOTS} spots left` : 'All founding spots taken'}</Text>
               </View>
             )}
           </View>
