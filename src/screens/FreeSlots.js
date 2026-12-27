@@ -98,7 +98,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
               {(h) => <WebMap cityList={cityList} dark={t.bg === '#140A0C'} height={h} />}
             </MapRow>
           )}
-          <FirstDibs userId={userId} />
+          <DibsWithMama t={t} userId={userId} />
         </View>
       )}
 
@@ -205,29 +205,46 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
             </View>
           );
         })}
-        <View style={{ marginTop: 12 }}><FirstDibs userId={userId} /></View>
+        <View style={{ marginTop: 12 }}><DibsWithMama t={t} userId={userId} /></View>
       </View>
       </>}
     </ScrollView>
   );
 }
 
-// Website: a smaller map with the winking Zsazsy mama beside it.
+// Website: the map in a gold card frame.
 function MapRow({ t, style, children }) {
   const { width } = useWindowDimensions();
-  const h = width < 560 ? 240 : 300;
+  const h = width < 560 ? 260 : 320;
   return (
-    <View style={[{ flexDirection: 'row', gap: 12, margin: 20 }, style]}>
-      <View style={{ flex: 1, height: h, padding: 8, borderRadius: 20, borderWidth: 1, borderColor: t.gold, backgroundColor: t.card }}>
-        <View style={{ flex: 1, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>{children(h - 18)}</View>
+    <View style={[{ margin: 20, height: h, padding: 8, borderRadius: 20, borderWidth: 1, borderColor: t.gold, backgroundColor: t.card }, style]}>
+      <View style={{ flex: 1, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>{children(h - 18)}</View>
+    </View>
+  );
+}
+
+// The winking Zsazsy mama.
+function Mama({ t, big }) {
+  return (
+    <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.gold, backgroundColor: '#F0D6D4', minHeight: 300, flex: 1 }}>
+      <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: 'rgba(26,15,17,0.5)' }}>
+        <Text style={{ color: '#FBF1EE', fontSize: big ? 17 : 14, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
+        <Text style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: 'Snell Roundhand, Georgia' }}>Zsazsy by night.</Text>
       </View>
-      <View style={[st.mapWrapWeb, { width: Math.round(Math.min(h * 1.05, width * 0.42)), margin: 0, height: h, borderColor: t.gold, borderWidth: 1, borderRadius: 20, backgroundColor: '#F0D6D4' }]}>
-        <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: 'rgba(26,15,17,0.5)' }}>
-          <Text style={{ color: '#FBF1EE', fontSize: width < 560 ? 12 : 15, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
-          <Text style={{ color: '#D9B46A', fontSize: width < 560 ? 16 : 22, fontWeight: '700', fontFamily: 'Snell Roundhand, Georgia' }}>Zsazsy by night.</Text>
-        </View>
-      </View>
+    </View>
+  );
+}
+
+// First dibs form, with the mama beside it on the website.
+function DibsWithMama({ t, userId }) {
+  const { width } = useWindowDimensions();
+  if (!WEB) return <FirstDibs userId={userId} />;
+  if (width < 720) return <View style={{ gap: 12 }}><View style={{ height: 320 }}><Mama t={t} /></View><FirstDibs userId={userId} /></View>;
+  return (
+    <View style={{ flexDirection: 'row', gap: 14, alignItems: 'stretch' }}>
+      <View style={{ flex: 1.4 }}><FirstDibs userId={userId} /></View>
+      <View style={{ flex: 1, display: 'flex' }}><Mama t={t} big /></View>
     </View>
   );
 }
