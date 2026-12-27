@@ -6,6 +6,7 @@ import { CATS, money, useTheme } from '../lib/theme';
 import { DAYS } from '../lib/templates';
 import { Button, Card, Chip, ChipRow, H1, H2, Muted, confirmAsk, notify } from '../components/ui';
 import { cityByName, useCities } from '../lib/cities';
+import { FREE_MONTHS, PRICES } from '../lib/pricing';
 import SalonSignup from './SalonSignup';
 import SalonCalendar from '../components/SalonCalendar';
 
@@ -421,7 +422,7 @@ export function Approvals({ onChanged }) {
 function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
   const t = useTheme();
   const cityList = useCities();
-  const [f, setF] = useState({ name: salon.name, category: salon.category, city: salon.city, address: salon.address || '', chairs: salon.chairs, approved: salon.approved });
+  const [f, setF] = useState({ name: salon.name, category: salon.category, city: salon.city, address: salon.address || '', chairs: salon.chairs, approved: salon.approved, billing: salon.billing || 'monthly' });
   const [saving, setSaving] = useState(false);
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const input = { height: 44, borderRadius: 10, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg, color: t.text, paddingHorizontal: 12, fontSize: 15 };
@@ -429,7 +430,7 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
   async function save() {
     if (!f.name.trim()) { notify('Name missing', 'Give the salon a name.'); return; }
     setSaving(true);
-    const data = { name: f.name.trim(), category: f.category, city: f.city, address: f.address.trim(), chairs: f.chairs };
+    const data = { name: f.name.trim(), category: f.category, city: f.city, address: f.address.trim(), chairs: f.chairs, billing: f.billing };
     if (f.city !== salon.city) { const c = cityByName(cityList, f.city); if (c) { data.lat = c.lat + (Math.random() - 0.5) * 0.03; data.lng = c.lng + (Math.random() - 0.5) * 0.03; data.timezone = c.timezone; } }
     if (isAdmin) data.approved = f.approved;
     const { error } = await supabase.from('salons').update(data).eq('id', salon.id);
@@ -469,6 +470,14 @@ function DetailsEditor({ salon, isAdmin, onSaved, onDeleted }) {
           <Text style={{ color: t.text, fontSize: 20, fontWeight: '700', minWidth: 24, textAlign: 'center' }}>{f.chairs}</Text>
           <Pressable onPress={() => set({ chairs: Math.min(20, f.chairs + 1) })} style={stepBtn(t, f.chairs >= 20)}><Text style={{ color: t.text, fontSize: 20 }}>+</Text></Pressable>
         </View>
+      </Card>
+      <Card style={{ gap: 8 }}>
+        <Muted>After the {FREE_MONTHS} free months, pay</Muted>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Chip small label="Monthly" on={f.billing === 'monthly'} onPress={() => set({ billing: 'monthly' })} />
+          <Chip small label="Yearly · 2 months free" on={f.billing === 'yearly'} onPress={() => set({ billing: 'yearly' })} />
+        </View>
+        <Muted style={{ fontSize: 13 }}>Founding salons: ${PRICES.founding.monthly}/month or ${PRICES.founding.yearly}/year. Others: ${PRICES.regular.monthly}/month or ${PRICES.regular.yearly}/year. Plus tax.</Muted>
       </Card>
       {isAdmin && (
         <Card style={{ gap: 10, borderColor: t.gold }}>

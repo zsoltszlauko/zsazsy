@@ -387,3 +387,6 @@ create policy "see cities" on public.cities for select using (active or is_admin
 create policy "admin manages cities" on public.cities for all using (is_admin()) with check (is_admin());
 insert into public.cities (name, state, lat, lng) values
   ('Frisco', 'TX', 33.1507, -96.8236), ('McKinney', 'TX', 33.1976, -96.6153), ('Plano', 'TX', 33.0198, -96.6989);
+
+-- How the salon pays after its free months: monthly, or once a year (two months free).
+alter table public.salons add column billing text not null default 'monthly' check (billing in ('monthly', 'yearly'));

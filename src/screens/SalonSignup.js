@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { CATS, useTheme } from '../lib/theme';
 import { DEFAULT_HOURS, SERVICE_TEMPLATES } from '../lib/templates';
 import { cityByName, useCities } from '../lib/cities';
+import { FOUNDING_SPOTS, FREE_MONTHS, PRICES } from '../lib/pricing';
 import { Button, Card, Chip, H1, Muted } from '../components/ui';
 import { NameFields, signInGuest } from '../components/NameFields';
 
@@ -19,6 +20,7 @@ export default function SalonSignup({ userId, onDone }) {
   const [chairs, setChairs] = useState(2);
   const [busy, setBusy] = useState(false);
   const [spotsLeft, setSpotsLeft] = useState(null);
+  const [billing, setBilling] = useState('monthly');
 
   // The first 13 real salons are founding salons.
   useEffect(() => {
@@ -40,7 +42,7 @@ export default function SalonSignup({ userId, onDone }) {
     const jitter = () => (Math.random() - 0.5) * 0.02;
     const { data: salon, error } = await supabase.from('salons').insert({
       owner_id: uid, name: name.trim(), category: cat, city, address: address.trim() || `${city}, ${c.state}`, timezone: c.timezone,
-      lat: lat + jitter(), lng: lng + jitter(), chairs,
+      lat: lat + jitter(), lng: lng + jitter(), chairs, billing,
     }).select('id').single();
     if (error) { setBusy(false); setErr(error.message); return; }
     const h = await supabase.from('salon_hours').insert(DEFAULT_HOURS.map((x) => ({ ...x, salon_id: salon.id })));
@@ -59,10 +61,10 @@ export default function SalonSignup({ userId, onDone }) {
         <H1>For salons</H1>
         <Card style={{ gap: 6 }}>
           <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>An empty chair? Never, dahling.</Text>
-          <Muted>When a client cancels, Zsazsy offers the time to moms nearby in seconds. You can also post a last-minute opening with one tap. Free for your first 3 months. The first 13 salons become founding salons and then pay $19/month, locked in for life. Everyone else pays $25/month. No commission, no contract.</Muted>
+          <Muted>When a client cancels, Zsazsy offers the time to moms nearby in seconds. You can also post a last-minute opening with one tap. Free for your first {FREE_MONTHS} months. The first {FOUNDING_SPOTS} salons become founding salons and then pay ${PRICES.founding.monthly}/month, locked in for life. Everyone else pays ${PRICES.regular.monthly}/month. Pay yearly and get 2 months free. Prices plus tax. No commission, no contract.</Muted>
           {spotsLeft != null && (
             <Text style={{ color: t.brand, fontWeight: '700', marginTop: 4 }}>
-              {spotsLeft > 0 ? `${spotsLeft} of 13 founding spots left` : 'Founding spots are taken · $25/month after 3 free months'}
+              {spotsLeft > 0 ? `${spotsLeft} of ${FOUNDING_SPOTS} founding spots left` : `Founding spots are taken · $${PRICES.regular.monthly}/month after ${FREE_MONTHS} free months`}
             </Text>
           )}
         </Card>
@@ -95,6 +97,20 @@ export default function SalonSignup({ userId, onDone }) {
             <Button kind="secondary" label="+" onPress={() => setChairs((c) => Math.min(20, c + 1))} />
             <Muted>chairs</Muted>
           </View>
+        </View>
+        <View style={{ gap: 8 }}>
+          <Text style={label}>After your {FREE_MONTHS} free months, pay</Text>
+          {[['monthly', 'Monthly'], ['yearly', 'Yearly · 2 months free']].map(([k, l]) => {
+            const tier = spotsLeft == null || spotsLeft > 0 ? 'founding' : 'regular';
+            const on = billing === k;
+            return (
+              <Pressable key={k} onPress={() => setBilling(k)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 14, borderWidth: on ? 2 : 1, borderColor: on ? t.brand : t.line, backgroundColor: t.card }}>
+                <Text style={{ color: t.text, fontWeight: '700', fontSize: 16 }}>{l}</Text>
+                <Text style={{ color: t.brand, fontWeight: '700', fontSize: 16 }}>${k === 'yearly' ? PRICES[tier].yearly + '/year' : PRICES[tier].monthly + '/month'} <Text style={{ color: t.muted, fontWeight: '400', fontSize: 13 }}>+ tax</Text></Text>
+              </Pressable>
+            );
+          })}
+          <Muted style={{ fontSize: 13 }}>Nothing to pay now. You can switch any time.</Muted>
         </View>
         <Muted>We start you with Mon–Sat, 9 AM–7 PM and typical services and prices. You can change everything on the next screen.</Muted>
         {!userId && (

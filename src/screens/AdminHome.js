@@ -6,7 +6,7 @@ import { Button, Card, Chip, H1, H2, Muted, confirmAsk, notify } from '../compon
 import { Approvals } from './SalonHome';
 import { TIMEZONES, lookUpCity, reloadCities, useCities } from '../lib/cities';
 
-const FOUNDING_SPOTS = 13;
+import { FOUNDING_SPOTS, PRICES } from '../lib/pricing';
 const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1);
 const isoDay = (d) => d.toISOString().slice(0, 10);
 
@@ -30,7 +30,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
     const [p, b, s, a, st] = await Promise.all([
       supabase.from('profiles').select('id,name,source,role,created_at').order('created_at', { ascending: false }),
       supabase.from('bookings').select('id,client_id,salon_id,status,price_cents,from_freed,created_at,starts_at'),
-      supabase.from('salons').select('id,name,category,city,approved,is_sample,created_at').order('created_at'),
+      supabase.from('salons').select('id,name,category,city,approved,is_sample,billing,created_at').order('created_at'),
       supabase.from('ad_spend').select('*').eq('month', m),
       supabase.from('settings').select('*'),
     ]);
@@ -165,12 +165,17 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
       <Card style={{ gap: 8 }}>
         <H2>Salons</H2>
         <Muted>{liveReal.length} live · {realSalons.length - liveReal.length} waiting · founding spots used {Math.min(FOUNDING_SPOTS, liveReal.length)} of {FOUNDING_SPOTS}. Tap a salon to change anything: prices, hours, free times, details, visibility.</Muted>
+        {liveReal.length > 0 && (() => {
+          let mo = 0, yr = 0;
+          liveReal.forEach((s, i) => { const tier = i < FOUNDING_SPOTS ? 'founding' : 'regular'; if (s.billing === 'yearly') yr += PRICES[tier].yearly; else mo += PRICES[tier].monthly; });
+          return <Text style={{ color: t.text, fontWeight: '700' }}>After the free months: ${mo}/month + ${yr}/year in yearly plans (before tax)</Text>;
+        })()}
         {realSalons.length === 0 && <Muted>No real salons yet.</Muted>}
         {[...realSalons, ...(showSamples ? salons.filter((s) => s.is_sample) : [])].map((s) => (
           <Pressable key={s.id} onPress={() => onOpenSalon(s.id)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, opacity: pressed ? 0.6 : 1 })}>
             <Text style={{ flex: 1, color: t.text }}>{s.name} <Text style={{ color: t.muted }}>· {CATS.find((c) => c[0] === s.category)?.[1]} · {s.city}</Text></Text>
             <Text style={{ color: s.approved ? t.brand : t.muted, fontSize: 12, fontWeight: '700' }}>
-              {s.is_sample ? (s.approved ? 'SAMPLE' : 'HIDDEN') : s.approved ? (liveReal.indexOf(s) < FOUNDING_SPOTS ? 'FOUNDING $19' : '$25') : 'WAITING'}
+              {s.is_sample ? (s.approved ? 'SAMPLE' : 'HIDDEN') : s.approved ? (() => { const tier = liveReal.indexOf(s) < FOUNDING_SPOTS ? 'founding' : 'regular'; const p = s.billing === 'yearly' ? `$${PRICES[tier].yearly}/YR` : `$${PRICES[tier].monthly}/MO`; return (tier === 'founding' ? 'FOUNDING ' : '') + p; })() : 'WAITING'}
             </Text>
             <Text style={{ color: t.muted, fontSize: 18 }}>›</Text>
           </Pressable>
