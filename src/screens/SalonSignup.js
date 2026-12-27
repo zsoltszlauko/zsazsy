@@ -93,6 +93,8 @@ export default function SalonSignup({ userId, onDone }) {
           <Muted>The first {FOUNDING_SPOTS} salons keep this price for as long as they stay with us. After that it’s ${PRICES.regular.monthly}/month. Pay yearly and get 2 months free (${PRICES.founding.yearly}/year).</Muted>
         </View>
 
+        <Text style={{ fontFamily: 'Snell Roundhand', fontSize: wide ? 30 : 26, color: t.gold, fontWeight: '700', textAlign: 'center', marginTop: 4 }}>You glow, <Text style={{ fontStyle: 'italic' }}>we grow.</Text></Text>
+
         <Text style={{ fontFamily: 'Georgia', fontSize: 22, fontWeight: '700', color: t.text, marginTop: 8 }}>Add your salon</Text>
 
         <View style={{ gap: 8 }}>
