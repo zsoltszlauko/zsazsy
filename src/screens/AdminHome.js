@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import PushCard from '../components/PushCard';
 import { Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { CATS, SOURCES, money, useTheme } from '../lib/theme';
@@ -132,6 +133,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
         <Stat label="Booked value" value={money(booked.reduce((x, b) => x + b.price_cents, 0))} />
       </View>
 
+      <PushCard userId={myId} admin />
       <Visitors />
 
       <Approvals onChanged={load} />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { alertAdmins } from '../lib/push';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { CATS, useTheme } from '../lib/theme';
@@ -45,6 +46,7 @@ export default function SalonSignup({ userId, onDone }) {
       lat: lat + jitter(), lng: lng + jitter(), chairs, billing,
     }).select('id').single();
     if (error) { setBusy(false); setErr(error.message); return; }
+    alertAdmins(salon.id, 'salon');
     const h = await supabase.from('salon_hours').insert(DEFAULT_HOURS.map((x) => ({ ...x, salon_id: salon.id })));
     const s = await supabase.from('services').insert(SERVICE_TEMPLATES[cat].map(([n, m, p]) => ({ salon_id: salon.id, name: n, duration_min: m, price_cents: p })));
     if (address.trim()) await supabase.functions.invoke('geocode', { body: { salon_id: salon.id } }).catch(() => {}); // pin at the real address

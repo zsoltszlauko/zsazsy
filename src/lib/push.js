@@ -44,6 +44,12 @@ export function alertSalon(bookingId, cancelled = false) {
   supabase.functions.invoke('push', { body: { booking_id: bookingId, cancelled } }).catch(() => {});
 }
 
+// Tell the admins' phones about a new sign-up ('mom' = first-dibs list, 'salon'). Announced once.
+export function alertAdmins(id, kind) {
+  if (!id) return;
+  supabase.functions.invoke('push', { body: { new_signup: id, kind } }).catch(() => {});
+}
+
 // Tell moms about a salon's new free times (safe to call often: each time is announced once).
 export function announceFreeTimes(salonId) {
   if (!salonId) return;

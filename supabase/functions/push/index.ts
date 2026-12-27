@@ -77,6 +77,36 @@ async function messageAlert(id: string) {
   return { sent: await sendTo(subs, JSON.stringify({ title: `💬 ${name}`, body: text, url: 'https://zsazsy.com/', tag: `zsm-${m.booking_id}` })) };
 }
 
+// Admins' phones: a new mama on the first-dibs list, or a new salon, with the running totals. Each one once.
+async function adminAlert(id: string, kind: 'mom' | 'salon') {
+  const table = kind === 'salon' ? 'salons' : 'alerts';
+  const recent = new Date(Date.now() - 30 * 60000).toISOString();
+  const { data: row } = await db.from(table).update({ admin_pushed_at: new Date().toISOString() }).eq('id', id).is('admin_pushed_at', null).gt('created_at', recent)
+    .select(kind === 'salon' ? 'id,name,category,city,is_sample' : 'id,user_id,categories,cities').maybeSingle();
+  if (!row || (row as any).is_sample) return { sent: 0 };
+  const [{ count: moms }, { count: salons }, { data: admins }] = await Promise.all([
+    db.from('alerts').select('id', { count: 'exact', head: true }),
+    db.from('salons').select('id', { count: 'exact', head: true }).eq('is_sample', false),
+    db.from('profiles').select('id').eq('role', 'admin'),
+  ]);
+  const ids = (admins || []).map((a) => a.id);
+  if (!ids.length) return { sent: 0 };
+  const { data: subs } = await db.from('push_subs').select('endpoint,p256dh,auth').in('user_id', ids);
+  if (!subs?.length) return { sent: 0 };
+  let title = '', text = '';
+  if (kind === 'salon') {
+    const r = row as any;
+    title = '✂︎ New salon signed up!';
+    text = `${r.name} · ${LABEL[r.category] || r.category} · ${r.city}. Now ${salons} salon${salons === 1 ? '' : 's'} · ${moms} mom${moms === 1 ? '' : 's'}.`;
+  } else {
+    const r = row as any;
+    const { data: p } = await db.from('profiles').select('name').eq('id', r.user_id).maybeSingle();
+    title = '💋 New mama signed up!';
+    text = `${(p?.name || 'A mama').split(' ')[0]}${r.cities?.length ? ' · ' + r.cities.join(', ') : ''}. Now ${moms} mom${moms === 1 ? '' : 's'} · ${salons} salon${salons === 1 ? '' : 's'}.`;
+  }
+  return { sent: await sendTo(subs, JSON.stringify({ title, body: text, url: 'https://zsazsy.com/', tag: `zsa-${id}` })) };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
@@ -86,6 +116,7 @@ Deno.serve(async (req) => {
     webpush.setVapidDetails('mailto:hello@zsazsy.com', k.publicKey, k.privateKey);
     if (body.booking_id) return json(await bookingAlert(String(body.booking_id), !!body.cancelled));
     if (body.message_id) return json(await messageAlert(String(body.message_id)));
+    if (body.new_signup) return json(await adminAlert(String(body.new_signup), body.kind === 'salon' ? 'salon' : 'mom'));
     const { salon_id } = body;
     if (!salon_id || typeof salon_id !== 'string') return json({ error: 'salon_id needed' }, 400);
 

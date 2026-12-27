@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { alertAdmins } from '../lib/push';
 import { Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { CATS, useTheme } from '../lib/theme';
@@ -39,8 +40,9 @@ export default function FirstDibs({ userId, title = 'Get first dibs, dahling', i
     try {
       const uid = userId || (await signInGuest(name, source));
       const row = { user_id: uid, email: email.trim().toLowerCase(), categories: cats, cities, times, active: true };
-      const { error } = await supabase.from('alerts').upsert(row, { onConflict: 'user_id' });
+      const { data: saved, error } = await supabase.from('alerts').upsert(row, { onConflict: 'user_id' }).select('id').single();
       if (error) throw new Error(error.message);
+      alertAdmins(saved?.id, 'mom');
       setDone(true);
     } catch (e) {
       notify('Couldn’t save', e.message);
