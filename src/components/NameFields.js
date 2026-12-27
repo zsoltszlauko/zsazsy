@@ -38,7 +38,7 @@ export async function signInGuest(name, source) {
   // A mom who came through a salon's shared link or QR code is counted for that salon.
   let ref = null;
   try { ref = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('ref') : null; } catch (e) {}
-  const src = source || (ref && /^[0-9a-f]{8}$/i.test(ref) ? `salon:${ref}` : null);
+  const src = source || (ref && /^[0-9a-f]{8}$/i.test(ref) ? `salon:${ref}` : ref && /^m[0-9a-f]{8}$/i.test(ref) ? `friend:${ref.slice(1)}` : null);
   await supabase.from('profiles').update({ name: name.trim(), source: src }).eq('id', data.user.id);
   return data.user.id;
 }

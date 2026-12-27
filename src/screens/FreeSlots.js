@@ -10,6 +10,7 @@ import { CATCOL, CATS, money, useIsNight, useTheme } from '../lib/theme';
 import { freeSlots, fmtDay, fmtRange, fmtTime } from '../lib/slots';
 import { DEMO, rating } from '../lib/useData';
 import FirstDibs from '../components/FirstDibs';
+import { MomShareCard } from '../components/ShareCard';
 import WebMap, { MapLegend } from '../components/WebMap';
 const WEB = Platform.OS === 'web';
 
@@ -90,6 +91,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
             </MapRow>
           )}
           <DibsWithMama t={t} userId={userId} />
+          <MomShareCard userId={userId} />
         </View>
       )}
 
@@ -197,6 +199,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
           );
         })}
         <View style={{ marginTop: 12 }}><DibsWithMama t={t} userId={userId} /></View>
+        <View style={{ marginTop: 12 }}><MomShareCard userId={userId} /></View>
       </View>
       </>}
     </ScrollView>
