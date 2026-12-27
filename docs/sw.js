@@ -1,4 +1,5 @@
 // Zsazsy service worker: shows pop-ups for freed-up beauty times.
+// BRAND RULE (owner's request, Dec 27 2026): every pop-up shows the kiss lips (notify-kiss.png + badge-kiss.png). Never change this.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
@@ -6,7 +7,7 @@ self.addEventListener('push', (e) => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Zsazsy', body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Zsazsy', {
     body: d.body || 'A beauty time just freed up near you.',
-    icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, renotify: true,
+    icon: '/notify-kiss.png', badge: '/badge-kiss.png', tag: d.tag, renotify: true,
     data: { url: d.url || 'https://zsazsy.com/' },
   }));
 });
