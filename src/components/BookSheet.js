@@ -140,7 +140,7 @@ export default function BookSheet({ salon, start, opening, busy, userId, onClose
               <Muted style={{ textAlign: 'center' }}>Pay at the salon. Free cancellation from My bookings.</Muted>
               <Button
                 label={state === 'saving' ? 'Booking…' : svc && time ? `Book ${svc.name} · ${money(priceFor(svc, time))}` : svc ? 'Pick a start time' : 'Choose a service'}
-                onPress={book} disabled={!svc || !time || state === 'saving' || (!userId && (!name.trim() || !source))} />
+                onPress={book} disabled={!svc || !time || state === 'saving' || (!userId && !name.trim())} />
             </View>
           </>
         )}

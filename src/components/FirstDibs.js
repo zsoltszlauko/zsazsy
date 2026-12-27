@@ -32,7 +32,7 @@ export default function FirstDibs({ userId, title = 'Get first dibs, dahling', i
 
   const okEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const needName = !userId;
-  const ready = okEmail && (!needName || (name.trim() && source));
+  const ready = okEmail && (!needName || name.trim());
 
   async function save() {
     setSaving(true);

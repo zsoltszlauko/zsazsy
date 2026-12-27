@@ -120,7 +120,7 @@ export default function SalonSignup({ userId, onDone }) {
           </Card>
         )}
         {err && <Text style={{ color: t.brand }}>{err}</Text>}
-        <Button label={busy ? 'Saving…' : 'Add my salon'} onPress={save} disabled={busy || !name.trim() || !cat || !city || (!userId && (!you.trim() || !source))} />
+        <Button label={busy ? 'Saving…' : 'Add my salon'} onPress={save} disabled={busy || !name.trim() || !cat || !city || (!userId && !you.trim())} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

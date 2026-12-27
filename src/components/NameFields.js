@@ -22,9 +22,9 @@ export function NameFields({ name, setName, source, setSource }) {
         />
       </View>
       <View style={{ gap: 6 }}>
-        <Text style={{ color: t.text, fontWeight: '600', fontSize: 15 }}>How did you hear about us?</Text>
+        <Text style={{ color: t.text, fontWeight: '600', fontSize: 15 }}>How did you hear about us? <Text style={{ color: t.muted, fontWeight: '400' }}>(optional)</Text></Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {SOURCES.map((x) => <Chip key={x} label={x} small on={source === x} onPress={() => setSource(x)} />)}
+          {SOURCES.map((x) => <Chip key={x} label={x} small on={source === x} onPress={() => setSource(source === x ? null : x)} />)}
         </View>
       </View>
     </View>
