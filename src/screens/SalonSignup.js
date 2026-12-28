@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { alertAdmins } from '../lib/push';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { useLayoutWidth, usePhoneLandscape } from '../lib/useScreen';
 import { supabase } from '../lib/supabase';
 import { CATS, useTheme } from '../lib/theme';
 import { DEFAULT_HOURS, SERVICE_TEMPLATES } from '../lib/templates';
@@ -14,8 +13,7 @@ import { NameFields, signInGuest } from '../components/NameFields';
 // defaults and can be changed right away. The salon goes live right away; the 3 free months start now.
 export default function SalonSignup({ userId, onDone }) {
   const t = useTheme();
-  const wide = useLayoutWidth() >= 720;
-  const sideways = usePhoneLandscape();
+  const wide = useWindowDimensions().width >= 720;
   const cityList = useCities();
   const [name, setName] = useState('');
   const [cat, setCat] = useState(null);
@@ -62,7 +60,7 @@ export default function SalonSignup({ userId, onDone }) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 16, paddingBottom: 60, width: '100%', maxWidth: sideways ? 520 : 1100, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 16, paddingBottom: 60, width: '100%', maxWidth: 1100, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
         <View style={{ gap: 6, marginTop: 4 }}>
           <Text style={{ color: t.brand, fontSize: 13, fontWeight: '800', letterSpacing: 2 }}>FOR SALONS</Text>
           <Text style={{ fontFamily: 'Georgia', letterSpacing: -0.5, fontSize: wide ? 40 : 30, color: t.gold, fontWeight: '700' }}>An empty chair? Never, <Text style={{ fontStyle: 'italic' }}>dahling.</Text></Text>
