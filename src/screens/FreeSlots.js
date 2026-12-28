@@ -83,8 +83,8 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 12 }}>
           <Card style={{ gap: 6, paddingRight: winW >= 640 ? 230 : undefined, minHeight: winW >= 640 ? 136 : undefined, justifyContent: 'center' }}>
             {winW >= 640 && <Image source={require('../../assets/flag.png')} style={{ position: 'absolute', right: 26, top: 12, width: 180, height: 99, transform: [{ rotate: '-4deg' }] }} accessibilityLabel="American flag" />}
-            {winW < 640 && <Image source={require('../../assets/flag.png')} style={{ position: 'absolute', right: 14, top: 16, width: 100, height: 55, transform: [{ rotate: '-4deg' }] }} accessibilityLabel="American flag" />}
-            <Text style={{ fontFamily: 'Georgia', letterSpacing: -0.5, fontSize: winW >= 640 ? 38 : 30, color: t.gold, fontWeight: '700', paddingRight: winW < 640 ? 104 : 0 }}>Look hot. On your time, <Text style={{ fontStyle: 'italic' }}>dahling.</Text></Text>
+            {winW < 640 && <Image source={require('../../assets/flag.png')} style={{ position: 'absolute', right: 12, top: 14, width: 128, height: 70, transform: [{ rotate: '-4deg' }] }} accessibilityLabel="American flag" />}
+            <Text style={{ fontFamily: 'Georgia', letterSpacing: -0.5, fontSize: winW >= 640 ? 38 : 30, color: t.gold, fontWeight: '700', paddingRight: winW < 640 ? 128 : 0 }}>Look hot. On your time, <Text style={{ fontStyle: 'italic' }}>dahling.</Text></Text>
             <Text style={{ fontSize: 16, color: t.text, fontWeight: '600' }}>Free beauty slots pop up, synced to your calendar. Tap, book, glow.</Text>
             <Muted>Launching soon in {names} — be the first to grab freed-up times.</Muted>
           </Card>
@@ -271,12 +271,11 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs, userId }) {
       </View>
       {winW >= 760 && <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 17, color: c.kicker }}>Mama by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
       <View style={{ flex: 1 }} />
-      {!small && (
-        <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ backgroundColor: c.btn, paddingHorizontal: 16, height: 36, justifyContent: 'center', borderRadius: 18, opacity: pressed ? 0.85 : 1 })}>
-          <Text style={{ color: c.btnText, fontWeight: '700', fontSize: 14 }}>Get first dibs</Text>
-        </Pressable>
-      )}
+      <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ backgroundColor: c.btn, paddingHorizontal: small ? 12 : 16, height: small ? 32 : 36, justifyContent: 'center', borderRadius: 18, opacity: pressed ? 0.85 : 1 })}>
+        <Text style={{ color: c.btnText, fontWeight: '700', fontSize: small ? 13 : 14 }}>Get first dibs</Text>
+      </Pressable>
       <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} userId={userId} />
+      {winW < 760 && <Text style={{ width: '100%', textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, color: c.kicker, paddingBottom: 2 }}>Mama by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
     </View>
   );
 }
