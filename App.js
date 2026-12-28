@@ -47,7 +47,7 @@ function Root() {
 function Main({ userId, email }) {
   const t = useTheme();
   const data = useData();
-  const [tab, setTab] = useState('slots');
+  const [tab, setTab] = useState(Platform.OS === 'web' && typeof window !== 'undefined' && /[?&]salons\b/.test(window.location.search) ? 'salon' : 'slots');
   const [booking, setBooking] = useState(null); // { salon, start, opening }
   const [version, setVersion] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
