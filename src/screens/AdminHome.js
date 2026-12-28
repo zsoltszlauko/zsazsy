@@ -32,7 +32,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
     const [p, b, s, a, st] = await Promise.all([
       supabase.from('profiles').select('id,name,source,role,created_at').order('created_at', { ascending: false }),
       supabase.from('bookings').select('id,client_id,salon_id,status,price_cents,from_freed,created_at,starts_at'),
-      supabase.from('salons').select('id,name,category,city,approved,is_sample,billing,created_at,approved_at,trial_ends_at,is_founding,sub_status,paid_until,canceled_at,stripe_subscription_id,pay_method').order('created_at'),
+      supabase.from('salons').select('id,owner_id,name,category,city,approved,is_sample,billing,created_at,approved_at,trial_ends_at,is_founding,sub_status,paid_until,canceled_at,stripe_subscription_id,pay_method').order('created_at'),
       supabase.from('ad_spend').select('*').eq('month', m),
       supabase.from('settings').select('*'),
     ]);
@@ -55,6 +55,10 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
   const freed = booked.filter((b) => b.from_freed);
   const cancelled = inRange.filter((b) => b.status === 'cancelled');
   const bookers = new Set(bookings.map((b) => b.client_id));
+  const emailBy = Object.fromEntries(alerts.filter((a) => a.email).map((a) => [a.user_id, a.email]));
+  const salonBy = {};
+  salons.filter((x) => !x.is_sample && x.owner_id).forEach((x) => { salonBy[x.owner_id] = salonBy[x.owner_id] ? salonBy[x.owner_id] + ', ' + x.name : x.name; });
+  const srcLabel = (v) => !v ? 'no source' : v.startsWith('salon:') ? 'Salon flyer' : v.startsWith('friend:') ? 'Friend' : v;
 
   const bySource = useMemo(() => SOURCES.map((src) => {
     const srcOf = (p) => (p.source || '').startsWith('salon:') ? 'Salon flyer' : (p.source || '').startsWith('friend:') ? 'Friend' : (p.source || 'Other');
@@ -132,6 +136,21 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
         <Stat label="On first-dibs list" value={alerts.filter((a) => a.active).length} />
         <Stat label="Booked value" value={money(booked.reduce((x, b) => x + b.price_cents, 0))} />
       </View>
+
+      <Card style={{ gap: 8 }}>
+        <H2>Who signed up</H2>
+        <Muted>Newest first. Moms and salons, with the email they left for first dibs.</Muted>
+        {profiles.filter((p) => p.name || emailBy[p.id] || salonBy[p.id]).slice(0, 100).map((p) => (
+          <View key={p.id} style={{ gap: 4, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.line }}>
+            <Text style={{ color: t.text, fontWeight: '700', fontSize: 16 }}>{p.name || 'No name'}{p.id === myId ? ' (you)' : ''}{salonBy[p.id] ? <Text style={{ color: t.brand }}>  ✂︎ {salonBy[p.id]}</Text> : null}</Text>
+            <Text style={{ color: t.muted, fontSize: 13 }}>
+              {new Date(p.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+              {emailBy[p.id] ? ` · ${emailBy[p.id]}` : ''} · {srcLabel(p.source)}{bookers.has(p.id) ? ' · booked' : ''}{p.role === 'admin' ? ' · admin' : ''}
+            </Text>
+          </View>
+        ))}
+        {!profiles.some((p) => p.name || emailBy[p.id] || salonBy[p.id]) && <Muted>No sign-ups yet.</Muted>}
+      </Card>
 
       <PushCard userId={myId} admin />
       <Visitors />
@@ -236,21 +255,6 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
         </View>
       </Card>
 
-      <Card style={{ gap: 8 }}>
-        <H2>Users</H2>
-        <Muted>Change anyone’s role. Admins can change everything in the app.</Muted>
-        {profiles.slice(0, 40).map((p) => (
-          <View key={p.id} style={{ gap: 6, paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
-            <Text style={{ color: t.text }}>{p.name || 'Guest'}{p.id === myId ? ' (you)' : ''} <Text style={{ color: t.muted }}>· {p.source || '–'} · {new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{bookers.has(p.id) ? ' · booked' : ''}</Text></Text>
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              {[['client', 'Client'], ['salon_owner', 'Salon'], ['admin', 'Admin']].map(([k, l]) => (
-                <Chip key={k} small label={l} on={p.role === k} onPress={() => setRole(p, k)} />
-              ))}
-            </View>
-          </View>
-        ))}
-        {!profiles.length && <Muted>No users yet.</Muted>}
-      </Card>
     </ScrollView>
   );
 }
