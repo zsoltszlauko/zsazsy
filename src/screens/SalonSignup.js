@@ -7,6 +7,7 @@ import { DEFAULT_HOURS, SERVICE_TEMPLATES } from '../lib/templates';
 import { cityByName, useCities } from '../lib/cities';
 import { FOUNDING_SPOTS, FREE_MONTHS, PRICES } from '../lib/pricing';
 import { Button, Card, Chip, H1, Muted } from '../components/ui';
+import LegalLinks from '../components/LegalLinks';
 import { NameFields, signInGuest } from '../components/NameFields';
 
 // A salon adds itself in one short form. Hours and services start from sensible
@@ -152,6 +153,7 @@ export default function SalonSignup({ userId, onDone }) {
         )}
         {err && <Text style={{ color: t.brand }}>{err}</Text>}
         <Button label={busy ? 'Saving…' : 'Add my salon'} onPress={save} disabled={busy || !name.trim() || !cat || !city || (!userId && !you.trim())} />
+        <LegalLinks t={t} lead="By adding your salon you agree to our" />
       </ScrollView>
     </KeyboardAvoidingView>
   );
