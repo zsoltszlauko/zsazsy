@@ -18,12 +18,14 @@ const WEB = Platform.OS === 'web';
 import { joinNames, regionFor, useCities } from '../lib/cities';
 import { Card, Chip, ChipRow, H1, H2, Muted, confirmAsk } from '../components/ui';
 import { supabase } from '../lib/supabase';
+import { useLayoutWidth, usePhoneColumn } from '../lib/useScreen';
 
 
 export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
   const t = useTheme();
   const night = useIsNight();
-  const { width: winW } = useWindowDimensions();
+  const winW = useLayoutWidth();
+  const column = usePhoneColumn();
   const cityList = useCities();
   const CITIES = cityList.map((c) => c.name);
   const names = joinNames(cityList);
@@ -66,7 +68,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
     <ScrollView
       ref={scroll}
       style={{ backgroundColor: t.bg }}
-      contentContainerStyle={{ paddingBottom: 40 }}
+      contentContainerStyle={[{ paddingBottom: 40 }, column]}
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={t.brand} />}
     >
       <Hero t={t} night={night} winW={winW} names={names} onAdmin={onAdmin} onSalons={onSalons} userId={userId}
@@ -282,7 +284,7 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs, userId }) {
 
 // Website: the map in a gold card frame.
 function MapRow({ t, style, children }) {
-  const { width } = useWindowDimensions();
+  const width = useLayoutWidth();
   const h = width < 560 ? 260 : 320;
   return (
     <View style={[{ margin: 20, height: h, padding: 8, borderRadius: 20, borderWidth: 1, borderColor: t.gold, backgroundColor: t.card }, style]}>
@@ -306,7 +308,7 @@ function Mama({ t, big }) {
 
 // First dibs form, with the mama beside it on the website.
 function DibsWithMama({ t, userId }) {
-  const { width } = useWindowDimensions();
+  const width = useLayoutWidth();
   if (!WEB || width < 720) return <View style={{ gap: 12 }}><View style={{ height: 260 }}><Mama t={t} /></View><FirstDibs userId={userId} /></View>;
   return (
     <View style={{ flexDirection: 'row', gap: 14, alignItems: 'stretch' }}>

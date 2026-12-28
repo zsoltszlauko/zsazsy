@@ -1,4 +1,5 @@
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { useLayoutWidth } from '../lib/useScreen';
 import { useIsNight } from '../lib/theme';
 
 // The slim Zsazsy bar used on inner pages, with a back button on the right.
@@ -8,7 +9,7 @@ const C = {
 };
 export default function BrandBar({ onBack, backLabel = 'Back to free times' }) {
   const night = useIsNight();
-  const { width } = useWindowDimensions();
+  const width = useLayoutWidth();
   const small = width < 560;
   const c = night ? C.night : C.day;
   return (
