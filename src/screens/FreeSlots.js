@@ -227,7 +227,7 @@ const SERIF = 'Georgia';
 // Sign out of this phone or browser. Guest accounts can't be signed back into, so we say so first.
 async function signOutNow(admin) {
   const ok = await confirmAsk('Sign out, dahling?',
-    admin ? 'You’ll leave the admin account on this device. To be admin here again, the admin role has to be given to the new account.'
+    admin ? 'You’ll leave the admin account on this device. To come back as admin, open zsazsy.com/?admin and sign in with your admin email.'
           : 'You’ll start fresh as a new guest on this device, and your current bookings and first-dibs picks won’t show here any more.',
     'Sign out');
   if (ok) await supabase.auth.signOut();

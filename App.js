@@ -13,6 +13,7 @@ import BookSheet from './src/components/BookSheet';
 import FreedPopup from './src/components/FreedPopup';
 import { Platform } from 'react-native';
 import { notify } from './src/components/ui';
+import AdminLogin, { ADMIN_EMAIL } from './src/components/AdminLogin';
 
 export default function App() {
   return (
@@ -38,12 +39,12 @@ function Root() {
   return (
     <>
       <StatusBar style="auto" />
-      <Main userId={session?.user.id ?? null} />
+      <Main userId={session?.user.id ?? null} email={session?.user.email ?? null} />
     </>
   );
 }
 
-function Main({ userId }) {
+function Main({ userId, email }) {
   const t = useTheme();
   const data = useData();
   const [tab, setTab] = useState('slots');
@@ -69,9 +70,12 @@ function Main({ userId }) {
   }, []);
   const [adminSalon, setAdminSalon] = useState(null);
   useEffect(() => {
-    if (!userId) { setIsAdmin(false); return; }
+    // Admin only when signed in with the admin email, never as a guest.
+    if (!userId || (email || '').toLowerCase() !== ADMIN_EMAIL) { setIsAdmin(false); return; }
     supabase.from('profiles').select('role').eq('id', userId).single().then(({ data }) => setIsAdmin(data?.role === 'admin'));
-  }, [userId]);
+  }, [userId, email]);
+  const [adminLogin, setAdminLogin] = useState(Platform.OS === 'web' && /[?&]admin\b/.test(window.location.search));
+  useEffect(() => { if (isAdmin && adminLogin) { setAdminLogin(false); setTab('admin'); window.history.replaceState(null, '', window.location.pathname); } }, [isAdmin]);
   // What she's looking for (from "first dibs"), to pop up only the times that fit her.
   const [prefs, setPrefs] = useState(null);
   useEffect(() => {
@@ -98,7 +102,8 @@ function Main({ userId }) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }}>
       <View style={{ flex: 1 }}>
-        {tab === 'slots' && <FreeSlots data={data} userId={userId} onBook={(salon, start, opening) => setBooking({ salon, start, opening })} onSalons={() => setTab('salon')} onAdmin={isAdmin ? () => setTab('admin') : null} />}
+        {adminLogin && !isAdmin && tab === 'slots' && <AdminLogin t={t} />}
+        {tab === 'slots' && !adminLogin && <FreeSlots data={data} userId={userId} onBook={(salon, start, opening) => setBooking({ salon, start, opening })} onSalons={() => setTab('salon')} onAdmin={isAdmin ? () => setTab('admin') : null} />}
         {tab === 'mine' && <MyBookings userId={userId} version={version} onChanged={changed} />}
         {tab === 'admin' && <AdminHome myId={userId} onBack={() => setTab('slots')} onOpenSalon={(id) => { setAdminSalon(id); setTab('adminSalon'); }} />}
         {tab === 'adminSalon' && <SalonHome key={adminSalon} userId={userId} salonId={adminSalon} backLabel="‹ Back to admin" onBack={() => setTab('admin')} />}
