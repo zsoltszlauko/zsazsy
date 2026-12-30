@@ -30,18 +30,20 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
   const load = useCallback(async () => {
     const m = isoDay(monthStart());
     const [p, b, s, a, st] = await Promise.all([
-      supabase.from('profiles').select('id,name,source,role,created_at').order('created_at', { ascending: false }),
+      supabase.from('profiles').select('id,name,source,role,created_at,is_test').order('created_at', { ascending: false }),
       supabase.from('bookings').select('id,client_id,salon_id,status,price_cents,from_freed,created_at,starts_at'),
       supabase.from('salons').select('id,owner_id,name,category,city,approved,is_sample,billing,created_at,approved_at,trial_ends_at,is_founding,sub_status,paid_until,canceled_at,stripe_subscription_id,pay_method').order('created_at'),
       supabase.from('ad_spend').select('*').eq('month', m),
       supabase.from('settings').select('*'),
     ]);
     const bl = await supabase.from('bookings').select('id,status,starts_at,price_cents,from_freed,client_id,salons(name,timezone),services(name)').order('starts_at', { ascending: false }).limit(40);
-    setBookList(bl.data || []);
     const al = await supabase.from('alerts').select('*').order('created_at', { ascending: false });
-    setAlerts(al.data || []);
     if (p.error) { notify('Couldn’t load', p.error.message); return; }
-    setProfiles(p.data); setBookings(b.data || []); setSalons(s.data || []);
+    // Test accounts (is_test) are left out of every list and number.
+    const testIds = new Set(p.data.filter((x) => x.is_test).map((x) => x.id));
+    setAlerts((al.data || []).filter((x) => !testIds.has(x.user_id)));
+    setBookList((bl.data || []).filter((x) => !testIds.has(x.client_id)));
+    setProfiles(p.data.filter((x) => !x.is_test)); setBookings((b.data || []).filter((x) => !testIds.has(x.client_id))); setSalons(s.data || []);
     setSpend(Object.fromEntries((a.data || []).map((x) => [x.source, String(x.amount_cents / 100)])));
     const o = Object.fromEntries((st.data || []).map((x) => [x.key, x.value]));
     setSettings({ cancel_hours: o.cancel_hours ?? 3, verified_reviews_only: o.verified_reviews_only ?? true });

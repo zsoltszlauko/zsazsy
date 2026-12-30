@@ -55,6 +55,9 @@ function Main({ userId, email }) {
   useEffect(() => {
     if (Platform.OS !== 'web' || /[?&]v=/.test(window.location.search)) return;
     try {
+      // The owner's own devices are not counted: ?me or ?admin marks this device once.
+      if (/[?&](me|admin)\b/.test(window.location.search)) localStorage.setItem('zs_me', '1');
+      if (localStorage.getItem('zs_me')) return;
       let id = localStorage.getItem('zs_visitor');
       if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).slice(0, 36); localStorage.setItem('zs_visitor', id); }
       const ref = new URLSearchParams(window.location.search).get('ref');
@@ -72,7 +75,7 @@ function Main({ userId, email }) {
   useEffect(() => {
     // Admin only when signed in with the admin email, never as a guest.
     if (!userId || (email || '').toLowerCase() !== ADMIN_EMAIL) { setIsAdmin(false); return; }
-    supabase.from('profiles').select('role').eq('id', userId).single().then(({ data }) => setIsAdmin(data?.role === 'admin'));
+    supabase.from('profiles').select('role').eq('id', userId).single().then(({ data }) => { const a = data?.role === 'admin'; setIsAdmin(a); if (a && Platform.OS === 'web') { try { localStorage.setItem('zs_me', '1'); } catch (e) {} } });
   }, [userId, email]);
   const [adminLogin, setAdminLogin] = useState(Platform.OS === 'web' && /[?&]admin\b/.test(window.location.search));
   useEffect(() => { if (isAdmin && adminLogin) { setAdminLogin(false); setTab('admin'); window.history.replaceState(null, '', window.location.pathname); } }, [isAdmin]);
