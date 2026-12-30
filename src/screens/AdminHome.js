@@ -43,7 +43,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
     const testIds = new Set(p.data.filter((x) => x.is_test).map((x) => x.id));
     setAlerts((al.data || []).filter((x) => !testIds.has(x.user_id)));
     setBookList((bl.data || []).filter((x) => !testIds.has(x.client_id)));
-    setProfiles(p.data.filter((x) => !x.is_test)); setBookings((b.data || []).filter((x) => !testIds.has(x.client_id))); setSalons(s.data || []);
+    setProfiles(p.data.filter((x) => !x.is_test)); setBookings((b.data || []).filter((x) => !testIds.has(x.client_id))); setSalons((s.data || []).filter((x) => !testIds.has(x.owner_id)));
     setSpend(Object.fromEntries((a.data || []).map((x) => [x.source, String(x.amount_cents / 100)])));
     const o = Object.fromEntries((st.data || []).map((x) => [x.key, x.value]));
     setSettings({ cancel_hours: o.cancel_hours ?? 3, verified_reviews_only: o.verified_reviews_only ?? true });
