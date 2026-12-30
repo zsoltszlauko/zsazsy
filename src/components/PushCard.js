@@ -28,8 +28,8 @@ export default function PushCard({ userId, salon, admin }) {
           <Image source={require('../../assets/kiss-pop.png')} style={{ width: 36, height: 22 }} resizeMode="contain" accessibilityLabel="Lipstick kiss" />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: t.text, fontWeight: '700', fontSize: 14 }}>{admin ? '💋 New mama signed up!' : salon ? '💋 New booking!' : '💋 Free time at Ashley’s Nails'}</Text>
-          <Text style={{ color: t.muted, fontSize: 14 }}>{admin ? 'Ashley · Frisco. Now 12 moms · 3 salons.' : salon ? 'Ashley booked Gel polish, Tue Jan 12 3:00 PM.' : 'Today 3–4 PM for nails. Tap to grab it!'}</Text>
+          <Text style={{ color: t.text, fontWeight: '700', fontSize: 14 }}>{admin ? '💋 New mama signed up!' : salon ? '💋 New booking!' : '💋 Free time near you'}</Text>
+          <Text style={{ color: t.muted, fontSize: 14 }}>{admin ? 'Example: a new mom in Frisco, with the new totals.' : salon ? 'Example: a mom booked Gel polish, Tue 3:00 PM.' : 'Example: Today 3–4 PM for nails. Tap to grab it!'}</Text>
         </View>
       </View>
       {state === 'on' && <Text style={{ color: t.brand, fontWeight: '700' }}>{admin ? '✓ Sign-up alerts are on. Every new mama and salon pops up on this phone, with the totals.' : salon ? '✓ Booking alerts are on. Every new booking and cancellation pops up on this phone.' : '✓ Pop-ups are on, dahling. We’ll ping you when a time frees up that matches your picks.'}</Text>}
