@@ -292,6 +292,14 @@ function Visitors() {
         ))}
       </View>
       <Muted style={{ fontSize: 12 }}>Unique devices per day, Texas time. Last 14 days.</Muted>
+      <View style={{ gap: 2 }}>
+        {[...v.days].reverse().map((d, i) => (
+          <View key={'r' + d.day} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
+            <Text style={{ color: t.text, fontSize: 15, fontWeight: i === 0 ? '700' : '400' }}>{i === 0 ? 'Today · ' : ''}{new Date(d.day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
+            <Text style={{ color: t.text, fontSize: 15, fontWeight: '700' }}>{d.n}</Text>
+          </View>
+        ))}
+      </View>
       {(v.sources || []).length > 0 && <Text style={{ color: t.text, fontSize: 14 }}><Text style={{ fontWeight: '700' }}>Came from (7 days): </Text>{v.sources.map((x) => `${x.name} ${x.n}`).join(' · ')}</Text>}
       {(v.zones || []).length > 0 && <Text style={{ color: t.text, fontSize: 14 }}><Text style={{ fontWeight: '700' }}>Region (7 days): </Text>{v.zones.map((x) => `${tzName(x.name)} ${x.n}`).join(' · ')}</Text>}
     </Card>
