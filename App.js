@@ -61,7 +61,13 @@ function Main({ userId, email }) {
       let id = localStorage.getItem('zs_visitor');
       if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).slice(0, 36); localStorage.setItem('zs_visitor', id); }
       const ref = new URLSearchParams(window.location.search).get('ref');
-      supabase.from('visits').insert({ visitor: id, ref: ref ? ref.slice(0, 40) : null }).then(() => {});
+      // Where they came from (only the site's name) and the device's time zone (a rough region). No IP, no city.
+      let src = 'direct';
+      try { const h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; if (h && !/zsazsy\.com$/.test(h)) src = /instagram/.test(h) ? 'Instagram' : /facebook|fb\./.test(h) ? 'Facebook' : /google/.test(h) ? 'Google' : /tiktok/.test(h) ? 'TikTok' : /bing|duckduckgo|yahoo/.test(h) ? 'Search' : h.slice(0, 40); } catch (e) {}
+      if (/[?&]ref=ig/i.test(window.location.search) || /Instagram/.test(navigator.userAgent)) src = 'Instagram';
+      if (/FBAN|FBAV/.test(navigator.userAgent)) src = 'Facebook';
+      let tz = null; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) {}
+      supabase.from('visits').insert({ visitor: id, ref: ref ? ref.slice(0, 40) : null, src, tz: tz ? tz.slice(0, 40) : null }).then(() => {});
     } catch (e) { /* private mode: skip */ }
   }, []);
   // Back from Stripe's card page

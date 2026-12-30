@@ -262,6 +262,11 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
 }
 
 // Website visitors: one per device per day.
+// A device's time zone as a rough region name.
+function tzName(z) {
+  const m = { 'America/Chicago': 'Texas / Central US', 'America/New_York': 'East US', 'America/Denver': 'Mountain US', 'America/Phoenix': 'Arizona', 'America/Los_Angeles': 'West US', 'Europe/Budapest': 'Hungary' };
+  return m[z] || z.split('/').pop().replace(/_/g, ' ');
+}
 function Visitors() {
   const t = useTheme();
   const [v, setV] = useState(null);
@@ -287,6 +292,8 @@ function Visitors() {
         ))}
       </View>
       <Muted style={{ fontSize: 12 }}>Unique devices per day, Texas time. Last 14 days.</Muted>
+      {(v.sources || []).length > 0 && <Text style={{ color: t.text, fontSize: 14 }}><Text style={{ fontWeight: '700' }}>Came from (7 days): </Text>{v.sources.map((x) => `${x.name} ${x.n}`).join(' · ')}</Text>}
+      {(v.zones || []).length > 0 && <Text style={{ color: t.text, fontSize: 14 }}><Text style={{ fontWeight: '700' }}>Region (7 days): </Text>{v.zones.map((x) => `${tzName(x.name)} ${x.n}`).join(' · ')}</Text>}
     </Card>
   );
 }
