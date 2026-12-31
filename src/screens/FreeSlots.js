@@ -74,6 +74,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         onDibs={() => scroll.current?.scrollToEnd({ animated: true })}
         line={salons.length ? `${total} open ${day ? 'tomorrow' : 'today'} in ${names}.` : `Last-minute beauty slots in ${names}.`}
         freed={freed[0] && byId[freed[0].salon_id] ? { o: freed[0], s: byId[freed[0].salon_id] } : null} />
+      <SalonBanner winW={winW} onSalons={onSalons} />
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
       {DEMO && (
         <View style={{ marginHorizontal: 20, marginTop: 10, backgroundColor: t.pink, borderRadius: 12, padding: 10 }}>
@@ -233,6 +234,23 @@ async function signOutNow(admin) {
           : 'You’ll start fresh as a new guest on this device, and your current bookings and first-dibs picks won’t show here any more.',
     'Sign out');
   if (ok) await supabase.auth.signOut();
+}
+
+// Highlighted invitation for salon owners, near the top of the page.
+function SalonBanner({ winW, onSalons }) {
+  const wide = winW >= 760;
+  return (
+    <View style={{ marginHorizontal: 16, marginTop: 14, borderRadius: 22, backgroundColor: '#1A0A0E', borderWidth: 1, borderColor: '#B8893C', padding: wide ? 24 : 18, flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'center' : 'stretch', gap: 14 }}>
+      <View style={{ flex: wide ? 1 : undefined, gap: 6 }}>
+        <Text style={{ color: '#D9B46A', fontSize: 12, fontWeight: '800', letterSpacing: 2 }}>FOR SALONS IN FRISCO & NEARBY</Text>
+        <Text style={{ color: '#fff', fontFamily: 'Georgia', fontSize: wide ? 26 : 22, fontWeight: '700' }}>A client cancelled? Post the free time in 2 taps.</Text>
+        <Text style={{ color: '#E9D6D3', fontSize: 15, lineHeight: 21 }}>Moms nearby get a pop-up 💋 No commission · keep your own booking system · 3 months free. Only 13 founding spots.</Text>
+      </View>
+      <Pressable onPress={onSalons} accessibilityRole="button" style={({ pressed }) => ({ backgroundColor: '#8E1B32', borderRadius: 30, paddingVertical: 14, paddingHorizontal: 22, alignItems: 'center', opacity: pressed ? 0.8 : 1 })}>
+        <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Add my salon →</Text>
+      </Pressable>
+    </View>
+  );
 }
 
 function TopButtons({ t, onAdmin, onSalons, dark, userId }) {
