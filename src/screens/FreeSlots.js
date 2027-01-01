@@ -89,6 +89,11 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
             <Text style={{ fontFamily: 'Georgia', letterSpacing: -0.5, fontSize: winW >= 640 ? 38 : 30, color: t.gold, fontWeight: '700', paddingRight: winW < 640 ? 128 : 0 }}>Look hot. On your time, <Text style={{ fontStyle: 'italic' }}>dahling.</Text></Text>
             <Text style={{ fontSize: 16, color: t.text, fontWeight: '600' }}>Free beauty slots pop up, synced to your calendar. Tap, book, glow.</Text>
             <Muted>Launching soon in {names} — be the first to grab freed-up times.</Muted>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 6 }}>
+              <Text style={{ fontFamily: 'Georgia', fontStyle: 'italic', fontSize: 18, color: t.gold, fontWeight: '700', marginRight: 4 }}>Moms glow. Salons grow.</Text>
+              <View style={{ borderWidth: 1, borderColor: t.gold, borderRadius: 20, paddingVertical: 4, paddingHorizontal: 12 }}><Text style={{ color: t.gold, fontSize: 13, fontWeight: '800' }}>Moms: always free</Text></View>
+              <View style={{ backgroundColor: '#8E1B32', borderRadius: 20, paddingVertical: 5, paddingHorizontal: 12 }}><Text style={{ color: '#fff', fontSize: 13, fontWeight: '800' }}>Salons: 3 months free</Text></View>
+            </View>
           </Card>
           {WEB ? (
             <MapRow t={t} style={{ marginHorizontal: 0, marginVertical: 0 }}>
