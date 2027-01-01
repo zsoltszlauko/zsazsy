@@ -305,6 +305,7 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs, userId }) {
       </Pressable>
       <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} userId={userId} />
       {winW < 760 && <Text style={{ width: '100%', textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, color: c.kicker, paddingBottom: 2 }}>Mama by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
+      <Text style={{ width: '100%', textAlign: 'center', fontSize: small ? 13 : 14, fontWeight: '700', letterSpacing: 0.5, color: c.logo, paddingBottom: 4 }}>Bringing busy women and local salons together.</Text>
     </View>
   );
 }
