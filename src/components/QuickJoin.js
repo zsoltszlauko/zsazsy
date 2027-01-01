@@ -55,7 +55,11 @@ export default function QuickJoin({ userId, onMore }) {
     if (!userId) return;
     setUid(userId);
     supabase.from('alerts').select('categories,cities,times').eq('user_id', userId).maybeSingle().then(({ data }) => {
-      if (data) { setDone(true); setPick({ categories: data.categories || [], cities: data.cities || [], times: data.times || [] }); }
+      if (data) {
+        setDone(true);
+        setPick({ categories: data.categories || [], cities: data.cities || [], times: data.times || [] });
+        if ((data.categories || []).length || (data.cities || []).length || (data.times || []).length) setSaved(true);
+      }
     });
   }, [userId]);
 
@@ -92,6 +96,28 @@ export default function QuickJoin({ userId, onMore }) {
 
   const box = { marginHorizontal: 16, marginTop: 10, borderRadius: 20, backgroundColor: '#8E1B32', padding: wide ? 22 : 18, gap: 12, borderWidth: 2, borderColor: '#D9B46A' };
   const input = { flex: wide ? 1 : undefined, height: 52, borderRadius: 14, backgroundColor: '#fff', color: '#1A0F11', paddingHorizontal: 16, fontSize: 17 };
+
+  if (done && saved) {
+    const catName = (k) => (CATS.find(([c]) => c === k) || [k, k])[1];
+    const timeName = (k) => (TIMES.find(([c]) => c === k) || [k, k])[1];
+    const line = [
+      pick.categories.length ? pick.categories.map(catName).join(', ') : 'Any service',
+      pick.cities.length ? pick.cities.join(', ') : 'Any city',
+      pick.times.length ? pick.times.map(timeName).join(', ') : 'Any time',
+    ].join(' · ');
+    return (
+      <View ref={(r) => { boxRef.current = r; }} style={box}>
+        <Text style={{ fontFamily: 'Georgia', fontSize: wide ? 30 : 26, fontWeight: '700', color: '#fff' }}>You’re all set, dahling! 💋</Text>
+        <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 14, padding: 12 }}>
+          <Text style={{ color: '#D9B46A', fontWeight: '800', fontSize: 13, letterSpacing: 1 }}>YOUR PICKS</Text>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', marginTop: 4 }}>{line}</Text>
+        </View>
+        <Text style={{ color: '#F7E4E1', fontSize: 16 }}>We’ll let you know the moment a salon near you posts a free time that fits. 💅</Text>
+        {homeTip()}
+        <Text onPress={() => setSaved(false)} style={{ color: '#D9B46A', fontWeight: '800', fontSize: 15 }}>Change my picks →</Text>
+      </View>
+    );
+  }
 
   if (done) {
     const chip = (field, k, l) => {
