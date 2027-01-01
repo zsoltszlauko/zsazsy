@@ -12,7 +12,7 @@ const toggle = (arr, k) => (arr.includes(k) ? arr.filter((x) => x !== k) : [...a
 
 // "First dibs": a mom says what she wants and when, and leaves her email.
 // We tell her when a matching time frees up.
-export default function FirstDibs({ userId, title = 'Get first dibs, dahling', intro }) {
+export default function FirstDibs({ userId, title = 'Join Zsazsy free, dahling', intro }) {
   const t = useTheme();
   const CITIES = useCities().map((c) => c.name);
   const [email, setEmail] = useState('');
@@ -53,7 +53,7 @@ export default function FirstDibs({ userId, title = 'Get first dibs, dahling', i
   if (done) {
     return (
       <Card style={{ gap: 6, borderColor: t.gold }}>
-        <Text style={{ fontFamily: 'Georgia', letterSpacing: -0.5, fontSize: 30, color: t.gold, fontWeight: '700' }}>You’re on the list, dahling.</Text>
+        <Text style={{ fontFamily: 'Georgia', letterSpacing: -0.5, fontSize: 30, color: t.gold, fontWeight: '700' }}>You’re in, dahling! 💋</Text>
         <Muted>We’ll email {email} the moment a time that fits you frees up.</Muted>
         <Text onPress={() => setDone(false)} style={{ color: t.brand, fontWeight: '700', marginTop: 4 }}>Change what I’m looking for</Text>
       </Card>
@@ -64,7 +64,7 @@ export default function FirstDibs({ userId, title = 'Get first dibs, dahling', i
   return (
     <Card style={{ gap: 12, borderColor: t.gold }}>
       <H2>{title}</H2>
-      <Muted>{intro || 'Tell us what you’d love and when you’re free. We’ll email you the moment a matching time frees up.'}</Muted>
+      <Muted>{intro || 'Sign up in 30 seconds: tell us what you’d love and when you’re free. We’ll email you when a matching time frees up, and when new salons join near you. Always free for moms.'}</Muted>
       <Text style={{ color: t.text, fontWeight: '600' }}>What would you love?</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {CATS.filter(([k]) => k !== 'all').map(([k, l]) => <Chip key={k} small label={l} on={cats.includes(k)} onPress={() => setCats((a) => toggle(a, k))} />)}
@@ -79,8 +79,8 @@ export default function FirstDibs({ userId, title = 'Get first dibs, dahling', i
       </View>
       <TextInput value={email} onChangeText={setEmail} placeholder="Your email" placeholderTextColor={t.muted} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" style={input} />
       {needName && <NameFields name={name} setName={setName} source={source} setSource={setSource} />}
-      <Button label={saving ? 'Saving…' : 'Notify me'} onPress={save} disabled={!ready || saving} />
-      <Muted style={{ fontSize: 12 }}>Only emails about free times. Unsubscribe anytime.</Muted>
+      <Button label={saving ? 'Saving…' : 'Join free'} onPress={save} disabled={!ready || saving} />
+      <Muted style={{ fontSize: 12 }}>Only emails about free times and new salons. Unsubscribe anytime.</Muted>
     </Card>
   );
 }

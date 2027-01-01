@@ -121,7 +121,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
       <H1>Admin</H1>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <BigStat label="Registered salons" value={realSalons.length} sub={`${realSalons.filter((x) => x.is_founding).length} of ${FOUNDING_SPOTS} founding · ${liveReal.length} live`} />
-        <BigStat label="Registered users" value={profiles.filter((x) => x.role === 'client').length} sub={`${profiles.filter((x) => x.role === 'client' && bookers.has(x.id)).length} booked · ${alerts.filter((a) => a.active).length} on first dibs`} />
+        <BigStat label="Registered moms" value={profiles.filter((x) => x.role === 'client').length} sub={`${profiles.filter((x) => x.role === 'client' && new Date(x.created_at).toDateString() === new Date().toDateString()).length} today · ${profiles.filter((x) => x.role === 'client' && Date.now() - new Date(x.created_at).getTime() < 7 * 864e5).length} this week · ${profiles.filter((x) => x.role === 'client' && bookers.has(x.id)).length} booked · ${alerts.filter((a) => a.active).length} on first dibs`} />
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip small label="This week" on={range === 'week'} onPress={() => setRange('week')} />

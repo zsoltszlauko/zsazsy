@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import GrowthCard from '../components/GrowthCard';
 import { ActivityIndicator, Image, Platform, Pressable, useWindowDimensions, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 // The real map needs a native module. If it can't load (for example in some test viewers),
 // a simple drawn map with the same pins is shown instead.
@@ -75,6 +76,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         line={salons.length ? `${total} open ${day ? 'tomorrow' : 'today'} in ${names}.` : `Last-minute beauty slots in ${names}.`}
         freed={freed[0] && byId[freed[0].salon_id] ? { o: freed[0], s: byId[freed[0].salon_id] } : null} />
       <SalonBanner winW={winW} onSalons={onSalons} />
+      <GrowthCard onJoin={() => scroll.current?.scrollToEnd({ animated: true })} />
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
       {DEMO && (
         <View style={{ marginHorizontal: 20, marginTop: 10, backgroundColor: t.pink, borderRadius: 12, padding: 10 }}>
@@ -297,7 +299,7 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs, userId }) {
       {winW >= 760 && <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 17, color: c.kicker }}>Mama by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
       <View style={{ flex: 1 }} />
       <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ backgroundColor: c.btn, paddingHorizontal: small ? 12 : 16, height: small ? 32 : 36, justifyContent: 'center', borderRadius: 18, opacity: pressed ? 0.85 : 1 })}>
-        <Text style={{ color: c.btnText, fontWeight: '700', fontSize: small ? 13 : 14 }}>Get first dibs</Text>
+        <Text style={{ color: c.btnText, fontWeight: '700', fontSize: small ? 13 : 14 }}>Join free</Text>
       </Pressable>
       <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} userId={userId} />
       {winW < 760 && <Text style={{ width: '100%', textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, color: c.kicker, paddingBottom: 2 }}>Mama by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
