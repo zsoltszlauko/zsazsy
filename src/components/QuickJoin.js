@@ -29,13 +29,17 @@ export default function QuickJoin({ userId, onMore }) {
     });
   }, [userId]);
 
-  // One tap saves right away: no extra button.
-  async function toggle(field, k) {
+  const [saved, setSaved] = useState(false);
+  function toggle(field, k) {
     const arr = pick[field];
-    const next = { ...pick, [field]: arr.includes(k) ? arr.filter((x) => x !== k) : [...arr, k] };
-    setPick(next);
+    setPick({ ...pick, [field]: arr.includes(k) ? arr.filter((x) => x !== k) : [...arr, k] });
+    setSaved(false);
+  }
+  async function savePicks() {
     const id = uid || userId;
-    if (id) await supabase.from('alerts').update({ [field]: next[field] }).eq('user_id', id);
+    if (!id) return;
+    const { error } = await supabase.from('alerts').update({ ...pick, active: true }).eq('user_id', id);
+    if (error) notify('Couldn’t save', error.message); else setSaved(true);
   }
 
   const ok = name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
@@ -73,14 +77,17 @@ export default function QuickJoin({ userId, onMore }) {
     return (
       <View style={box}>
         <Text style={{ fontFamily: 'Georgia', fontSize: wide ? 30 : 26, fontWeight: '700', color: '#fff' }}>You’re in, dahling! 💋</Text>
-        <Text style={{ color: '#F7E4E1', fontSize: 16 }}>Now tap what you’d love. It saves by itself.</Text>
+        <Text style={{ color: '#F7E4E1', fontSize: 16 }}>Now tap what you’d love, then Save.</Text>
         {label('What would you love?')}
         <View style={row}>{CATS.filter(([k]) => k !== 'all').map(([k, l]) => chip('categories', k, l))}</View>
         {label('Where?')}
         <View style={row}>{CITIES.map((c) => chip('cities', c, c))}</View>
         {label('When are you free?')}
         <View style={row}>{TIMES.map(([k, l]) => chip('times', k, l))}</View>
-        <Text style={{ color: '#F7E4E1', fontSize: 13, marginTop: 4 }}>We’ll email you when a time like this frees up near you.</Text>
+        <Pressable onPress={savePicks} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 6, height: 52, borderRadius: 26, backgroundColor: '#D9B46A', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+          <Text style={{ color: '#1A0A0E', fontWeight: '900', fontSize: 18 }}>{saved ? '✓ Saved' : 'Save 💋'}</Text>
+        </Pressable>
+        <Text style={{ color: '#F7E4E1', fontSize: 14 }}>{saved ? 'Saved! When a salon posts a free time that matches, we’ll let you know right away.' : 'When a salon’s free time matches your picks, we’ll let you know right away.'}</Text>
       </View>
     );
   }

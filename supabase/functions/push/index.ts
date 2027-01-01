@@ -107,6 +107,21 @@ async function adminAlert(id: string, kind: 'mom' | 'salon') {
   return { sent: await sendTo(subs, JSON.stringify({ title, body: text, url: 'https://zsazsy.com/', tag: `zsa-${id}` })) };
 }
 
+
+// Does a free time fall in one of the mom's "when I'm free" picks? No picks = any time.
+function fitsTime(times: string[] | null, startsAt: string, tz: string) {
+  if (!times?.length) return true;
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric', hour12: false }).formatToParts(new Date(startsAt));
+  const wd = parts.find((p) => p.type === 'weekday')?.value || '';
+  const h = Number(parts.find((p) => p.type === 'hour')?.value) % 24;
+  const weekend = wd === 'Sat' || wd === 'Sun';
+  return times.some((t) =>
+    (t === 'weekend' && weekend) ||
+    (t === 'school' && !weekend && h >= 8 && h < 15) ||
+    (t === 'morning' && h < 12) ||
+    (t === 'evening' && h >= 17));
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
@@ -129,13 +144,14 @@ Deno.serve(async (req) => {
 
     const { data: subs } = await db.from('push_subs').select('endpoint,p256dh,auth,user_id');
     if (!subs?.length) return json({ sent: 0 });
-    const { data: alerts } = await db.from('alerts').select('user_id,categories,cities,active').in('user_id', [...new Set(subs.map((s) => s.user_id))]);
+    const { data: alerts } = await db.from('alerts').select('user_id,categories,cities,times,active').in('user_id', [...new Set(subs.map((s) => s.user_id))]);
     const pref = new Map((alerts || []).map((a) => [a.user_id, a]));
     const wants = (uid: string) => {
       const a = pref.get(uid);
       if (!a) return true;
       if (!a.active) return false;
-      return (!a.categories?.length || a.categories.includes(salon.category)) && (!a.cities?.length || a.cities.includes(salon.city));
+      return (!a.categories?.length || a.categories.includes(salon.category)) && (!a.cities?.length || a.cities.includes(salon.city))
+        && opens.some((x) => fitsTime(a.times, x.starts_at, salon.timezone || 'America/Chicago'));
     };
 
     const o = opens[0];
