@@ -298,13 +298,13 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs, userId }) {
         <Image source={TEXAS} style={{ width: small ? 32 : 40, height: small ? 30 : 38 }} accessibilityLabel="Map of Texas with a kiss" />
         <Text style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 24 : 30, color: c.logo, fontWeight: '700' }}>Zsazsy</Text>
       </View>
-      {winW >= 760 && <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 17, color: c.kicker }}>Mama by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
+      {winW >= 760 && <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 17, color: c.kicker }}>Busy woman by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
       <View style={{ flex: 1 }} />
       <Pressable onPress={onDibs} accessibilityRole="button" style={({ pressed }) => ({ backgroundColor: c.btn, paddingHorizontal: small ? 12 : 16, height: small ? 32 : 36, justifyContent: 'center', borderRadius: 18, opacity: pressed ? 0.85 : 1 })}>
         <Text style={{ color: c.btnText, fontWeight: '700', fontSize: small ? 13 : 14 }}>Join free</Text>
       </Pressable>
       <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} userId={userId} />
-      {winW < 760 && <Text style={{ width: '100%', textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, color: c.kicker, paddingBottom: 2 }}>Mama by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
+      {winW < 760 && <Text style={{ width: '100%', textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, color: c.kicker, paddingBottom: 2 }}>Busy woman by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
       <Text style={{ width: '100%', textAlign: 'center', fontSize: small ? 13 : 14, fontWeight: '700', letterSpacing: 0.5, color: c.logo, paddingBottom: 4 }}>Bringing busy women and local salons together.</Text>
     </View>
   );
@@ -327,7 +327,7 @@ function Mama({ t, big }) {
     <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.gold, backgroundColor: '#F0D6D4', minHeight: big ? 300 : 0, flex: 1 }}>
       <Image source={require('../../assets/mama.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="Smiling mom winking" />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: 'rgba(26,15,17,0.5)' }}>
-        <Text style={{ color: '#FBF1EE', fontSize: big ? 17 : 14, fontStyle: 'italic', fontFamily: 'Georgia' }}>Mama by day.</Text>
+        <Text style={{ color: '#FBF1EE', fontSize: big ? 17 : 14, fontStyle: 'italic', fontFamily: 'Georgia' }}>Busy woman by day.</Text>
         <Text style={{ color: '#D9B46A', fontSize: big ? 28 : 22, fontWeight: '700', fontFamily: 'Georgia' }}>Zsazsy by night.</Text>
       </View>
     </View>

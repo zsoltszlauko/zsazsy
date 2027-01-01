@@ -17,7 +17,7 @@ export default function BrandBar({ onBack, backLabel = 'Back to free times' }) {
         <Image source={require('../../assets/texas.png')} style={{ width: small ? 32 : 40, height: small ? 30 : 38 }} accessibilityLabel="Map of Texas with a kiss" />
         <Text style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 24 : 30, color: c.logo, fontWeight: '700' }}>Zsazsy</Text>
       </Pressable>
-      {width >= 760 && <Text style={{ fontFamily: 'Georgia', fontStyle: 'italic', fontSize: 17, color: c.kicker }}>Mama by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
+      {width >= 760 && <Text style={{ fontFamily: 'Georgia', fontStyle: 'italic', fontSize: 17, color: c.kicker }}>Busy woman by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
       <View style={{ flex: 1 }} />
       <Pressable onPress={onBack} accessibilityRole="button" style={({ pressed }) => ({ backgroundColor: c.btn, paddingHorizontal: 16, height: 36, justifyContent: 'center', borderRadius: 18, opacity: pressed ? 0.85 : 1 })}>
         <Text style={{ color: c.btnText, fontWeight: '700', fontSize: 14 }}>‹ {small ? 'Back' : backLabel.replace(/^‹\s*/, '')}</Text>
