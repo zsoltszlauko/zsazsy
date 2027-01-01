@@ -21,6 +21,25 @@ export function goToJoin() {
 }
 
 // The simplest way in for moms: first name + email, one button. Details are optional, later.
+
+// After joining: how to put Zsazsy on the Home Screen (on iPhone, pop-ups only work from there).
+function homeTip() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return null;
+  let standalone = false;
+  try { standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+  if (standalone) return null;
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  if (!ios && !android) return null;
+  return (
+    <View style={{ marginTop: 6, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 14, padding: 12, gap: 4 }}>
+      <Text style={{ color: '#D9B46A', fontWeight: '800', fontSize: 15 }}>📲 Add Zsazsy to your Home Screen</Text>
+      <Text style={{ color: '#F7E4E1', fontSize: 14 }}>{ios ? 'Tap Share (the square with the arrow), then “Add to Home Screen”. Pop-ups on iPhone work from there.' : 'Tap the ⋮ menu, then “Add to Home screen”. Zsazsy opens like an app.'}</Text>
+    </View>
+  );
+}
+
 export default function QuickJoin({ userId, onMore }) {
   const { width } = useWindowDimensions();
   const wide = width >= 640;
@@ -95,6 +114,7 @@ export default function QuickJoin({ userId, onMore }) {
         <View style={row}>{CITIES.map((c) => chip('cities', c, c))}</View>
         {label('When are you free?')}
         <View style={row}>{TIMES.map(([k, l]) => chip('times', k, l))}</View>
+        {homeTip()}
         <Pressable onPress={savePicks} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 6, height: 52, borderRadius: 26, backgroundColor: '#D9B46A', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
           <Text style={{ color: '#1A0A0E', fontWeight: '900', fontSize: 18 }}>{saved ? '✓ Saved' : 'Save 💋'}</Text>
         </Pressable>
