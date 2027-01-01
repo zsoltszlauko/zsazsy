@@ -116,7 +116,7 @@ export default function QuickJoin({ userId, onMore }) {
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 10 }}>
         <TextInput ref={(r) => { nameRef.current = r; }} value={name} onChangeText={setName} placeholder="First name" placeholderTextColor="#8A6A70" autoComplete="given-name" textContentType="givenName" style={input} />
         <TextInput value={email} onChangeText={setEmail} placeholder="Email" placeholderTextColor="#8A6A70" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" style={input} onSubmitEditing={() => ok && join()} />
-        <Pressable onPress={join} disabled={!ok || saving} accessibilityRole="button" style={({ pressed }) => ({ height: 52, borderRadius: 26, paddingHorizontal: 26, backgroundColor: '#D9B46A', alignItems: 'center', justifyContent: 'center', opacity: !ok ? 0.6 : pressed ? 0.85 : 1 })}>
+        <Pressable onPress={() => (ok ? join() : goToJoin())} disabled={saving} accessibilityRole="button" style={({ pressed }) => ({ height: 52, borderRadius: 26, paddingHorizontal: 26, backgroundColor: '#D9B46A', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
           <Text style={{ color: '#1A0A0E', fontWeight: '900', fontSize: 18 }}>{saving ? 'Joining…' : 'Join free 💋'}</Text>
         </Pressable>
       </View>

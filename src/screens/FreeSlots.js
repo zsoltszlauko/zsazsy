@@ -76,7 +76,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         onDibs={goToJoin}
         line={salons.length ? `${total} open ${day ? 'tomorrow' : 'today'} in ${names}.` : `Last-minute beauty slots in ${names}.`}
         freed={freed[0] && byId[freed[0].salon_id] ? { o: freed[0], s: byId[freed[0].salon_id] } : null} />
-      <View style={{ marginHorizontal: 16, marginTop: 10, borderRadius: 18, backgroundColor: '#F7E4E1', borderWidth: 1.5, borderColor: '#D9B46A', paddingVertical: winW >= 640 ? 22 : 16, paddingHorizontal: winW >= 640 ? 24 : 16, alignItems: 'center' }}>
+      <View style={{ marginHorizontal: 16, marginTop: 10, borderRadius: 18, backgroundColor: '#FFFBF7', borderWidth: 1.5, borderColor: '#D9B46A', paddingVertical: winW >= 640 ? 22 : 16, paddingHorizontal: winW >= 640 ? 24 : 16, alignItems: 'center' }}>
         <Text style={{ color: '#8E1B32', fontWeight: '800', letterSpacing: 3, fontSize: 12, textAlign: 'center' }}>THE APP EVERY WOMAN NEEDS</Text>
         <Text style={{ marginTop: 8, textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: winW >= 640 ? 36 : 25, lineHeight: winW >= 640 ? 44 : 31, color: '#5A2A33' }}>
           Bringing <Text style={{ color: '#8E1B32', fontWeight: '700', fontStyle: 'normal' }}>busy women</Text> and <Text style={{ color: '#8E1B32', fontWeight: '700', fontStyle: 'normal' }}>local salons</Text> together.
