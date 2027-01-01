@@ -58,6 +58,10 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
   const cancelled = inRange.filter((b) => b.status === 'cancelled');
   const bookers = new Set(bookings.map((b) => b.client_id));
   const emailBy = Object.fromEntries(alerts.filter((a) => a.email).map((a) => [a.user_id, a.email]));
+  const alertBy = Object.fromEntries(alerts.map((a) => [a.user_id, a]));
+  const women = profiles.filter((p) => p.role === 'client' && (p.name || emailBy[p.id]));
+  const salonList = salons.filter((x) => !x.is_sample).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  const ownerName = Object.fromEntries(profiles.map((p) => [p.id, p.name]));
   const salonBy = {};
   salons.filter((x) => !x.is_sample && x.owner_id).forEach((x) => { salonBy[x.owner_id] = salonBy[x.owner_id] ? salonBy[x.owner_id] + ', ' + x.name : x.name; });
   const srcLabel = (v) => !v ? 'no source' : v.startsWith('salon:') ? 'Salon flyer' : v.startsWith('friend:') ? 'Friend' : v;
@@ -121,7 +125,7 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
       <H1>Admin</H1>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <BigStat label="Registered salons" value={realSalons.length} sub={`${realSalons.filter((x) => x.is_founding).length} of ${FOUNDING_SPOTS} founding · ${liveReal.length} live`} />
-        <BigStat label="Registered moms" value={profiles.filter((x) => x.role === 'client').length} sub={`${profiles.filter((x) => x.role === 'client' && new Date(x.created_at).toDateString() === new Date().toDateString()).length} today · ${profiles.filter((x) => x.role === 'client' && Date.now() - new Date(x.created_at).getTime() < 7 * 864e5).length} this week · ${profiles.filter((x) => x.role === 'client' && bookers.has(x.id)).length} booked · ${alerts.filter((a) => a.active).length} on first dibs`} />
+        <BigStat label="Registered women" value={profiles.filter((x) => x.role === 'client').length} sub={`${profiles.filter((x) => x.role === 'client' && new Date(x.created_at).toDateString() === new Date().toDateString()).length} today · ${profiles.filter((x) => x.role === 'client' && Date.now() - new Date(x.created_at).getTime() < 7 * 864e5).length} this week · ${profiles.filter((x) => x.role === 'client' && bookers.has(x.id)).length} booked · ${alerts.filter((a) => a.active).length} on first dibs`} />
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip small label="This week" on={range === 'week'} onPress={() => setRange('week')} />
@@ -139,19 +143,40 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
         <Stat label="Booked value" value={money(booked.reduce((x, b) => x + b.price_cents, 0))} />
       </View>
 
-      <Card style={{ gap: 8 }}>
-        <H2>Who signed up</H2>
-        <Muted>Newest first. Moms and salons, with the email they left for first dibs.</Muted>
-        {profiles.filter((p) => p.name || emailBy[p.id] || salonBy[p.id]).slice(0, 100).map((p) => (
-          <View key={p.id} style={{ gap: 4, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.line }}>
-            <Text style={{ color: t.text, fontWeight: '700', fontSize: 16 }}>{p.name || 'No name'}{p.id === myId ? ' (you)' : ''}{salonBy[p.id] ? <Text style={{ color: t.brand }}>  ✂︎ {salonBy[p.id]}</Text> : null}</Text>
+      <Card style={{ gap: 8, borderColor: '#8E1B32', borderWidth: 2 }}>
+        <H2>💋 Women who signed up ({women.length})</H2>
+        <Muted>Newest first. Name, email, what they love, where and when.</Muted>
+        {women.slice(0, 200).map((p) => {
+          const al = alertBy[p.id];
+          const picks = al ? [al.categories?.length ? al.categories.join(', ') : 'any service', al.cities?.length ? al.cities.join(', ') : 'any city', al.times?.length ? al.times.join(', ') : 'any time'].join(' · ') : 'no picks yet';
+          return (
+            <View key={p.id} style={{ gap: 3, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.line }}>
+              <Text style={{ color: t.text, fontWeight: '700', fontSize: 16 }}>{p.name || 'No name'}</Text>
+              <Text style={{ color: t.muted, fontSize: 13 }}>
+                {new Date(p.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                {emailBy[p.id] ? ` · ${emailBy[p.id]}` : ''} · {srcLabel(p.source)}{bookers.has(p.id) ? ' · booked' : ''}
+              </Text>
+              <Text style={{ color: t.text, fontSize: 13 }}>{picks}</Text>
+            </View>
+          );
+        })}
+        {!women.length && <Muted>No women signed up yet.</Muted>}
+      </Card>
+
+      <Card style={{ gap: 8, borderColor: t.gold, borderWidth: 2 }}>
+        <H2>✂︎ Salons who signed up ({salonList.length})</H2>
+        <Muted>Newest first. Salon, owner, city and status.</Muted>
+        {salonList.map((x) => (
+          <View key={x.id} style={{ gap: 3, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.line }}>
+            <Text style={{ color: t.text, fontWeight: '700', fontSize: 16 }}>{x.name}</Text>
             <Text style={{ color: t.muted, fontSize: 13 }}>
-              {new Date(p.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
-              {emailBy[p.id] ? ` · ${emailBy[p.id]}` : ''} · {srcLabel(p.source)}{bookers.has(p.id) ? ' · booked' : ''}{p.role === 'admin' ? ' · admin' : ''}
+              {new Date(x.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+              {' · '}{x.city}{x.category ? ` · ${x.category}` : ''}{ownerName[x.owner_id] ? ` · ${ownerName[x.owner_id]}` : ''}
             </Text>
+            <Text style={{ color: x.approved ? '#2E7D4F' : t.brand, fontSize: 13, fontWeight: '700' }}>{x.approved ? '✓ Approved' : '⏳ Waiting for approval'}{x.is_founding ? ' · Founding' : ''}</Text>
           </View>
         ))}
-        {!profiles.some((p) => p.name || emailBy[p.id] || salonBy[p.id]) && <Muted>No sign-ups yet.</Muted>}
+        {!salonList.length && <Muted>No salons signed up yet.</Muted>}
       </Card>
 
       <PushCard userId={myId} admin />
