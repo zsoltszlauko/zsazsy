@@ -409,8 +409,8 @@ export function Approvals({ onChanged }) {
   const t = useTheme();
   const [pending, setPending] = useState([]);
   const load = useCallback(async () => {
-    const { data } = await supabase.from('salons').select('id,name,category,city,address,created_at').eq('approved', false).order('created_at');
-    setPending(data || []);
+    const { data } = await supabase.from('salons').select('id,name,category,city,address,created_at,owner:profiles(is_test)').eq('approved', false).order('created_at');
+    setPending((data || []).filter((x) => !x.owner?.is_test));
   }, []);
   useEffect(() => { load(); }, [load]);
   if (!pending.length) return null;

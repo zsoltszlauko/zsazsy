@@ -76,6 +76,14 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         onDibs={() => scroll.current?.scrollTo({ y: 0, animated: true })}
         line={salons.length ? `${total} open ${day ? 'tomorrow' : 'today'} in ${names}.` : `Last-minute beauty slots in ${names}.`}
         freed={freed[0] && byId[freed[0].salon_id] ? { o: freed[0], s: byId[freed[0].salon_id] } : null} />
+      <View style={{ marginHorizontal: 16, marginTop: 10, borderRadius: 18, backgroundColor: '#140A0D', paddingVertical: winW >= 640 ? 22 : 16, paddingHorizontal: winW >= 640 ? 24 : 18 }}>
+        <Text style={{ color: '#D9B46A', fontWeight: '800', letterSpacing: 3, fontSize: 12, marginBottom: 8 }}>THE APP EVERY WOMAN NEEDS</Text>
+        <View style={{ borderLeftWidth: 6, borderLeftColor: '#D9B46A', paddingLeft: 16 }}>
+          <Text style={{ fontFamily: SERIF, fontWeight: '700', fontSize: winW >= 640 ? 40 : 28, lineHeight: winW >= 640 ? 46 : 33, color: '#fff' }}>
+            Bringing <Text style={{ color: '#D9B46A' }}>busy women</Text> and <Text style={{ color: '#D9B46A' }}>local salons</Text> together.
+          </Text>
+        </View>
+      </View>
       <QuickJoin userId={userId} />
       <SalonBanner winW={winW} onSalons={onSalons} />
       <GrowthCard onJoin={() => scroll.current?.scrollTo({ y: 0, animated: true })} />
@@ -305,7 +313,6 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs, userId }) {
       </Pressable>
       <TopButtons t={t} onAdmin={onAdmin} onSalons={onSalons} dark={night} userId={userId} />
       {winW < 760 && <Text style={{ width: '100%', textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, color: c.kicker, paddingBottom: 2 }}>Busy woman by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
-      <Text style={{ width: '100%', textAlign: 'center', fontSize: small ? 13 : 14, fontWeight: '700', letterSpacing: 0.5, color: c.logo, paddingBottom: 4 }}>Bringing busy women and local salons together.</Text>
     </View>
   );
 }

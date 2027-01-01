@@ -184,20 +184,6 @@ export default function AdminHome({ onBack, onOpenSalon, myId }) {
 
       <Approvals onChanged={load} />
 
-      <Card style={{ gap: 8 }}>
-        <H2>First dibs list</H2>
-        <Muted>Moms who asked to hear when a time frees up. When a salon in their city posts a time, these are the people to tell.</Muted>
-        {alerts.length === 0 && <Muted>Nobody yet.</Muted>}
-        {alerts.slice(0, 30).map((a) => {
-          const who = profiles.find((p) => p.id === a.user_id);
-          return (
-            <View key={a.id} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
-              <Text style={{ color: t.text }}><Text style={{ fontWeight: '700' }}>{who?.name || 'Guest'}</Text> · {a.email}</Text>
-              <Muted>{[a.categories.map((k) => CATS.find((c) => c[0] === k)?.[1]).join(', ') || 'Anything', a.cities.join(', ') || 'Any city', a.times.join(', ') || 'Any time'].join(' · ')}{who?.source ? ` · ${who.source}` : ''}</Muted>
-            </View>
-          );
-        })}
-      </Card>
 
       <Card style={{ gap: 10 }}>
         <H2>Where users come from</H2>
