@@ -249,7 +249,7 @@ function SalonBanner({ winW, onSalons }) {
       <View style={{ flex: wide ? 1 : undefined, gap: 6 }}>
         <Text style={{ color: '#D9B46A', fontSize: 12, fontWeight: '800', letterSpacing: 2 }}>FOR SALONS IN FRISCO & NEARBY</Text>
         <Text style={{ color: '#fff', fontFamily: 'Georgia', fontSize: wide ? 26 : 22, fontWeight: '700' }}>A client cancelled? Post the free time in 2 taps.</Text>
-        <Text style={{ color: '#E9D6D3', fontSize: 15, lineHeight: 21 }}>Moms nearby get a pop-up 💋 No commission · keep your own booking system · 3 months free. Only 13 founding spots.</Text>
+        <Text style={{ color: '#E9D6D3', fontSize: 15, lineHeight: 21 }}>Moms nearby get a pop-up 💋 No commission · keep your own booking system. Be one of the first 13 founding salons: 3 months free, then $19/mo + tax, locked in while you stay.</Text>
       </View>
       <Pressable onPress={onSalons} accessibilityRole="button" style={({ pressed }) => ({ backgroundColor: '#8E1B32', borderRadius: 30, paddingVertical: 14, paddingHorizontal: 22, alignItems: 'center', opacity: pressed ? 0.8 : 1 })}>
         <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Add my salon →</Text>
