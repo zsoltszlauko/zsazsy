@@ -99,7 +99,7 @@ export default function QuickJoin({ userId, onMore }) {
         <View style={{ flex: 1 }}>
           <Text style={{ color: '#D9B46A', fontWeight: '800', letterSpacing: 2, fontSize: 12 }}>ALWAYS FREE</Text>
           <Text style={{ fontFamily: 'Georgia', fontSize: wide ? 32 : 26, fontWeight: '700', color: '#fff' }}>Join Zsazsy in 10 seconds</Text>
-          <Text style={{ color: '#F7E4E1', fontSize: 15, marginTop: 2 }}>The app every woman needs: moms, businesswomen, grandmas & young women 💅</Text>
+          <Text style={{ color: '#F7E4E1', fontSize: 15, marginTop: 2 }}>For moms, businesswomen, grandmas & young women 💅</Text>
         </View>
       </View>
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 10 }}>
