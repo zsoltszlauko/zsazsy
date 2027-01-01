@@ -157,9 +157,9 @@ Deno.serve(async (req) => {
     const o = opens[0];
     const more = opens.length > 1 ? ` (+${opens.length - 1} more)` : '';
     const payload = JSON.stringify({
-      title: `💋 Free time at ${salon.name}`,
-      body: `${when(o.starts_at, o.ends_at, salon.timezone || 'America/Chicago')} for ${LABEL[salon.category] || 'you'}${o.discount_pct ? ` · ${o.discount_pct}% off` : ''}${more}. Tap to grab it!`,
-      url: 'https://zsazsy.com/',
+      title: `💋 A spot just opened for you!`,
+      body: `${salon.name} · ${LABEL[salon.category] || 'Beauty'} · ${when(o.starts_at, o.ends_at, salon.timezone || 'America/Chicago')}${o.discount_pct ? ` · ${o.discount_pct}% off` : ''}${more}. Want it? Tap to book.`,
+      url: `https://zsazsy.com/?open=${o.id}`,
       tag: `zs-${o.id}`,
     });
     let sent = 0;

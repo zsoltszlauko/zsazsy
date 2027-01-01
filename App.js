@@ -70,6 +70,16 @@ function Main({ userId, email }) {
       supabase.from('visits').insert({ visitor: id, ref: ref ? ref.slice(0, 40) : null, src, tz: tz ? tz.slice(0, 40) : null }).then(() => {});
     } catch (e) { /* private mode: skip */ }
   }, []);
+  // A pop-up tap (?open=<free time id>) opens that booking right away.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !data.openings?.length) return;
+    const id = new URLSearchParams(window.location.search).get('open');
+    if (!id) return;
+    const o = data.openings.find((x) => String(x.id) === id);
+    const salon = o && data.salons.find((x) => x.id === o.salon_id);
+    if (salon) setBooking({ salon, start: null, opening: o });
+    window.history.replaceState(null, '', window.location.pathname);
+  }, [data.openings, data.salons]);
   // Back from Stripe's card page
   useEffect(() => {
     if (Platform.OS !== 'web') return;
