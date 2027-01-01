@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import GrowthCard from '../components/GrowthCard';
-import QuickJoin from '../components/QuickJoin';
+import QuickJoin, { goToJoin } from '../components/QuickJoin';
 import { ActivityIndicator, Image, Platform, Pressable, useWindowDimensions, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 // The real map needs a native module. If it can't load (for example in some test viewers),
 // a simple drawn map with the same pins is shown instead.
@@ -73,7 +73,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={t.brand} />}
     >
       <Hero t={t} night={night} winW={winW} names={names} onAdmin={onAdmin} onSalons={onSalons} userId={userId}
-        onDibs={() => scroll.current?.scrollTo({ y: 0, animated: true })}
+        onDibs={goToJoin}
         line={salons.length ? `${total} open ${day ? 'tomorrow' : 'today'} in ${names}.` : `Last-minute beauty slots in ${names}.`}
         freed={freed[0] && byId[freed[0].salon_id] ? { o: freed[0], s: byId[freed[0].salon_id] } : null} />
       <View style={{ marginHorizontal: 16, marginTop: 10, borderRadius: 18, backgroundColor: '#140A0D', paddingVertical: winW >= 640 ? 22 : 16, paddingHorizontal: winW >= 640 ? 24 : 18 }}>
@@ -86,7 +86,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       </View>
       <QuickJoin userId={userId} />
       <SalonBanner winW={winW} onSalons={onSalons} />
-      <GrowthCard onJoin={() => scroll.current?.scrollTo({ y: 0, animated: true })} />
+      <GrowthCard onJoin={goToJoin} />
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
       {DEMO && (
         <View style={{ marginHorizontal: 20, marginTop: 10, backgroundColor: t.pink, borderRadius: 12, padding: 10 }}>
@@ -304,7 +304,7 @@ function Hero({ t, night, winW, line, onAdmin, onSalons, onDibs, userId }) {
     <View style={{ marginHorizontal: 16, marginTop: 12, marginBottom: 4, borderRadius: 18, backgroundColor: c.bg, borderWidth: 1, borderColor: c.line, paddingHorizontal: small ? 12 : 18, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: small ? 8 : 14, flexWrap: 'wrap' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Image source={TEXAS} style={{ width: small ? 32 : 40, height: small ? 30 : 38 }} accessibilityLabel="Map of Texas with a kiss" />
-        <Text style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 24 : 30, color: c.logo, fontWeight: '700' }}>Zsazsy</Text>
+        <Text style={{ fontFamily: 'Snell Roundhand', fontSize: small ? 30 : 34, color: night ? '#E2BE6E' : '#A9782A', fontWeight: '900', textShadowColor: night ? '#8A6420' : '#7A5416', textShadowOffset: { width: 0.6, height: 0.6 }, textShadowRadius: 0.6 }}>Zsazsy</Text>
       </View>
       {winW >= 760 && <Text style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 17, color: c.kicker }}>Busy woman by day. <Text style={{ color: c.title, fontWeight: '700', fontStyle: 'normal' }}>Zsazsy by night.</Text></Text>}
       <View style={{ flex: 1 }} />

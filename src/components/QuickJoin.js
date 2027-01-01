@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { alertAdmins } from '../lib/push';
 import { supabase } from '../lib/supabase';
@@ -8,6 +8,17 @@ import { useCities } from '../lib/cities';
 
 const TIMES = [['school', 'School hours'], ['morning', 'Mornings'], ['evening', 'Evenings'], ['weekend', 'Weekends']];
 import { signInGuest } from './NameFields';
+
+// Any "Join free" button on the page calls goToJoin(): it scrolls to this card and puts the cursor in First name.
+const nameRef = { current: null };
+const boxRef = { current: null };
+export function goToJoin() {
+  try {
+    const el = nameRef.current || boxRef.current;
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => { try { nameRef.current?.focus?.(); } catch (e) {} }, 350);
+  } catch (e) {}
+}
 
 // The simplest way in for moms: first name + email, one button. Details are optional, later.
 export default function QuickJoin({ userId, onMore }) {
@@ -75,7 +86,7 @@ export default function QuickJoin({ userId, onMore }) {
     const label = (txt) => <Text style={{ color: '#D9B46A', fontWeight: '800', fontSize: 15, marginTop: 4 }}>{txt}</Text>;
     const row = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 };
     return (
-      <View style={box}>
+      <View ref={(r) => { boxRef.current = r; }} style={box}>
         <Text style={{ fontFamily: 'Georgia', fontSize: wide ? 30 : 26, fontWeight: '700', color: '#fff' }}>You’re in, dahling! 💋</Text>
         <Text style={{ color: '#F7E4E1', fontSize: 16 }}>Now tap what you’d love, then Save.</Text>
         {label('What would you love?')}
@@ -93,7 +104,7 @@ export default function QuickJoin({ userId, onMore }) {
   }
 
   return (
-    <View style={box}>
+    <View ref={(r) => { boxRef.current = r; }} style={box}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Image source={require('../../assets/kiss-pop.png')} style={{ width: 56, height: 34 }} resizeMode="contain" accessibilityLabel="Lipstick kiss" />
         <View style={{ flex: 1 }}>
@@ -103,7 +114,7 @@ export default function QuickJoin({ userId, onMore }) {
         </View>
       </View>
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 10 }}>
-        <TextInput value={name} onChangeText={setName} placeholder="First name" placeholderTextColor="#8A6A70" autoComplete="given-name" textContentType="givenName" style={input} />
+        <TextInput ref={(r) => { nameRef.current = r; }} value={name} onChangeText={setName} placeholder="First name" placeholderTextColor="#8A6A70" autoComplete="given-name" textContentType="givenName" style={input} />
         <TextInput value={email} onChangeText={setEmail} placeholder="Email" placeholderTextColor="#8A6A70" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" style={input} onSubmitEditing={() => ok && join()} />
         <Pressable onPress={join} disabled={!ok || saving} accessibilityRole="button" style={({ pressed }) => ({ height: 52, borderRadius: 26, paddingHorizontal: 26, backgroundColor: '#D9B46A', alignItems: 'center', justifyContent: 'center', opacity: !ok ? 0.6 : pressed ? 0.85 : 1 })}>
           <Text style={{ color: '#1A0A0E', fontWeight: '900', fontSize: 18 }}>{saving ? 'Joining…' : 'Join free 💋'}</Text>
