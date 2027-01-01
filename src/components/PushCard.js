@@ -39,7 +39,7 @@ export default function PushCard({ userId, salon, admin }) {
       {state === 'denied' && <Muted>Pop-ups are blocked. Allow notifications for zsazsy.com in your browser settings, then reload.</Muted>}
       {state === 'off' && (
         <>
-          <Muted>{admin ? 'Hello, the first sign-ups are here! Every new mama on the first-dibs list and every new salon pops up on this phone, with the running totals.' : salon ? 'Know the second a mama books you or frees up her slot — like a text. Turn it on on each phone you use.' : userId ? 'Freed-up times that match your first-dibs picks pop up the second they free up — like a text.' : 'Fill in First dibs above, then turn pop-ups on.'}</Muted>
+          <Muted>{admin ? 'Hello, the first sign-ups are here! Every new mama on the first-dibs list and every new salon pops up on this phone, with the running totals.' : salon ? 'Know the second a mama books you or frees up her slot — like a text. Turn it on on each phone you use.' : userId ? 'Freed-up times that match your first-dibs picks pop up the second they free up — like a text.' : 'Join free at the top, then turn pop-ups on.'}</Muted>
           <Pressable onPress={on} disabled={busy || !userId} accessibilityRole="button" style={({ pressed }) => ({ alignSelf: 'flex-start', height: 42, paddingHorizontal: 18, borderRadius: 21, justifyContent: 'center', backgroundColor: t.brand, opacity: busy || !userId ? 0.5 : pressed ? 0.8 : 1 })}>
             <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>{busy ? 'Turning on…' : admin ? 'Turn on sign-up alerts' : salon ? 'Turn on booking alerts' : 'Turn on pop-ups'}</Text>
           </Pressable>

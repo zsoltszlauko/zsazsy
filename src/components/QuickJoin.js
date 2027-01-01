@@ -3,6 +3,10 @@ import { Image, Pressable, Text, TextInput, View, useWindowDimensions } from 're
 import { alertAdmins } from '../lib/push';
 import { supabase } from '../lib/supabase';
 import { notify } from './ui';
+import { CATS } from '../lib/theme';
+import { useCities } from '../lib/cities';
+
+const TIMES = [['school', 'School hours'], ['morning', 'Mornings'], ['evening', 'Evenings'], ['weekend', 'Weekends']];
 import { signInGuest } from './NameFields';
 
 // The simplest way in for moms: first name + email, one button. Details are optional, later.
@@ -13,11 +17,26 @@ export default function QuickJoin({ userId, onMore }) {
   const [email, setEmail] = useState('');
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  const [uid, setUid] = useState(userId);
+  const [pick, setPick] = useState({ categories: [], cities: [], times: [] });
+  const CITIES = useCities().map((c) => c.name);
 
   useEffect(() => {
     if (!userId) return;
-    supabase.from('alerts').select('id').eq('user_id', userId).maybeSingle().then(({ data }) => data && setDone(true));
+    setUid(userId);
+    supabase.from('alerts').select('categories,cities,times').eq('user_id', userId).maybeSingle().then(({ data }) => {
+      if (data) { setDone(true); setPick({ categories: data.categories || [], cities: data.cities || [], times: data.times || [] }); }
+    });
   }, [userId]);
+
+  // One tap saves right away: no extra button.
+  async function toggle(field, k) {
+    const arr = pick[field];
+    const next = { ...pick, [field]: arr.includes(k) ? arr.filter((x) => x !== k) : [...arr, k] };
+    setPick(next);
+    const id = uid || userId;
+    if (id) await supabase.from('alerts').update({ [field]: next[field] }).eq('user_id', id);
+  }
 
   const ok = name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
 
@@ -25,6 +44,7 @@ export default function QuickJoin({ userId, onMore }) {
     setSaving(true);
     try {
       const uid = userId || (await signInGuest(name, null));
+      setUid(uid);
       if (userId && name.trim()) await supabase.from('profiles').update({ name: name.trim() }).eq('id', uid);
       const { data, error } = await supabase.from('alerts')
         .upsert({ user_id: uid, email: email.trim().toLowerCase(), categories: [], cities: [], times: [], active: true }, { onConflict: 'user_id' })
@@ -40,11 +60,27 @@ export default function QuickJoin({ userId, onMore }) {
   const input = { flex: wide ? 1 : undefined, height: 52, borderRadius: 14, backgroundColor: '#fff', color: '#1A0F11', paddingHorizontal: 16, fontSize: 17 };
 
   if (done) {
+    const chip = (field, k, l) => {
+      const on = pick[field].includes(k);
+      return (
+        <Pressable key={k} onPress={() => toggle(field, k)} style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1.5, borderColor: '#D9B46A', backgroundColor: on ? '#D9B46A' : 'transparent' }}>
+          <Text style={{ color: on ? '#1A0A0E' : '#fff', fontWeight: '800', fontSize: 15 }}>{on ? '✓ ' : ''}{l}</Text>
+        </Pressable>
+      );
+    };
+    const label = (txt) => <Text style={{ color: '#D9B46A', fontWeight: '800', fontSize: 15, marginTop: 4 }}>{txt}</Text>;
+    const row = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 };
     return (
       <View style={box}>
         <Text style={{ fontFamily: 'Georgia', fontSize: wide ? 30 : 26, fontWeight: '700', color: '#fff' }}>You’re in, dahling! 💋</Text>
-        <Text style={{ color: '#F7E4E1', fontSize: 16 }}>We’ll email you when free time pops up near you.</Text>
-        {onMore && <Text onPress={onMore} style={{ color: '#D9B46A', fontWeight: '800', fontSize: 15 }}>Optional: tell us what you love & when you’re free →</Text>}
+        <Text style={{ color: '#F7E4E1', fontSize: 16 }}>Now tap what you’d love. It saves by itself.</Text>
+        {label('What would you love?')}
+        <View style={row}>{CATS.filter(([k]) => k !== 'all').map(([k, l]) => chip('categories', k, l))}</View>
+        {label('Where?')}
+        <View style={row}>{CITIES.map((c) => chip('cities', c, c))}</View>
+        {label('When are you free?')}
+        <View style={row}>{TIMES.map(([k, l]) => chip('times', k, l))}</View>
+        <Text style={{ color: '#F7E4E1', fontSize: 13, marginTop: 4 }}>We’ll email you when a time like this frees up near you.</Text>
       </View>
     );
   }

@@ -76,7 +76,7 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
         onDibs={() => scroll.current?.scrollTo({ y: 0, animated: true })}
         line={salons.length ? `${total} open ${day ? 'tomorrow' : 'today'} in ${names}.` : `Last-minute beauty slots in ${names}.`}
         freed={freed[0] && byId[freed[0].salon_id] ? { o: freed[0], s: byId[freed[0].salon_id] } : null} />
-      <QuickJoin userId={userId} onMore={() => scroll.current?.scrollToEnd({ animated: true })} />
+      <QuickJoin userId={userId} />
       <SalonBanner winW={winW} onSalons={onSalons} />
       <GrowthCard onJoin={() => scroll.current?.scrollTo({ y: 0, animated: true })} />
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
@@ -336,13 +336,7 @@ function Mama({ t, big }) {
 // First dibs form, with the mama beside it on the website.
 function DibsWithMama({ t, userId }) {
   const { width } = useWindowDimensions();
-  if (!WEB || width < 720) return <View style={{ gap: 12 }}><View style={{ height: 260 }}><Mama t={t} /></View><FirstDibs userId={userId} /></View>;
-  return (
-    <View style={{ flexDirection: 'row', gap: 14, alignItems: 'stretch' }}>
-      <View style={{ flex: 1.4 }}><FirstDibs userId={userId} /></View>
-      <View style={{ flex: 1, display: 'flex' }}><Mama t={t} big /></View>
-    </View>
-  );
+  return <View style={{ height: width < 720 ? 260 : 340 }}><Mama t={t} big={width >= 720} /></View>;
 }
 
 function Pin({ n, cat, on }) {
