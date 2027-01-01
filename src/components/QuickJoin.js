@@ -40,6 +40,11 @@ function homeTip() {
   );
 }
 
+async function signOut() {
+  try { await supabase.auth.signOut(); } catch (e) {}
+  try { window.location.reload(); } catch (e) {}
+}
+
 export default function QuickJoin({ userId, onMore }) {
   const { width } = useWindowDimensions();
   const wide = width >= 640;
@@ -114,7 +119,10 @@ export default function QuickJoin({ userId, onMore }) {
         </View>
         <Text style={{ color: '#F7E4E1', fontSize: 16 }}>We’ll let you know the moment a salon near you posts a free time that fits. 💅</Text>
         {homeTip()}
-        <Text onPress={() => setSaved(false)} style={{ color: '#D9B46A', fontWeight: '800', fontSize: 15 }}>Change my picks →</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <Text onPress={() => setSaved(false)} style={{ color: '#D9B46A', fontWeight: '800', fontSize: 15 }}>Change my picks →</Text>
+          <Text onPress={signOut} style={{ color: '#F7E4E1', fontSize: 13, textDecorationLine: 'underline' }}>Not you? Sign out</Text>
+        </View>
       </View>
     );
   }
