@@ -90,8 +90,9 @@ export default function QuickJoin({ userId, onMore }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Image source={require('../../assets/kiss-pop.png')} style={{ width: 56, height: 34 }} resizeMode="contain" accessibilityLabel="Lipstick kiss" />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: '#D9B46A', fontWeight: '800', letterSpacing: 2, fontSize: 12 }}>MOMS · ALWAYS FREE</Text>
+          <Text style={{ color: '#D9B46A', fontWeight: '800', letterSpacing: 2, fontSize: 12 }}>ALWAYS FREE</Text>
           <Text style={{ fontFamily: 'Georgia', fontSize: wide ? 32 : 26, fontWeight: '700', color: '#fff' }}>Join Zsazsy in 10 seconds</Text>
+          <Text style={{ color: '#F7E4E1', fontSize: 15, marginTop: 2 }}>For busy moms, businesswomen & grandmas 💅</Text>
         </View>
       </View>
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 10 }}>
