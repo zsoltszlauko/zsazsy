@@ -52,7 +52,7 @@ export default function QuickJoin({ userId, onMore }) {
   return (
     <View style={box}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Image source={require('../../assets/kiss-pop.png')} style={{ width: 44, height: 44 }} resizeMode="contain" accessibilityLabel="Lipstick kiss" />
+        <Image source={require('../../assets/kiss-pop.png')} style={{ width: 56, height: 34 }} resizeMode="contain" accessibilityLabel="Lipstick kiss" />
         <View style={{ flex: 1 }}>
           <Text style={{ color: '#D9B46A', fontWeight: '800', letterSpacing: 2, fontSize: 12 }}>MOMS · ALWAYS FREE</Text>
           <Text style={{ fontFamily: 'Georgia', fontSize: wide ? 32 : 26, fontWeight: '700', color: '#fff' }}>Join Zsazsy in 10 seconds</Text>
