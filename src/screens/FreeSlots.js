@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import GrowthCard from '../components/GrowthCard';
+import QuickJoin from '../components/QuickJoin';
 import { ActivityIndicator, Image, Platform, Pressable, useWindowDimensions, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 // The real map needs a native module. If it can't load (for example in some test viewers),
 // a simple drawn map with the same pins is shown instead.
@@ -72,11 +73,12 @@ export default function FreeSlots({ data, onBook, onSalons, onAdmin, userId }) {
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={t.brand} />}
     >
       <Hero t={t} night={night} winW={winW} names={names} onAdmin={onAdmin} onSalons={onSalons} userId={userId}
-        onDibs={() => scroll.current?.scrollToEnd({ animated: true })}
+        onDibs={() => scroll.current?.scrollTo({ y: 0, animated: true })}
         line={salons.length ? `${total} open ${day ? 'tomorrow' : 'today'} in ${names}.` : `Last-minute beauty slots in ${names}.`}
         freed={freed[0] && byId[freed[0].salon_id] ? { o: freed[0], s: byId[freed[0].salon_id] } : null} />
+      <QuickJoin userId={userId} onMore={() => scroll.current?.scrollToEnd({ animated: true })} />
       <SalonBanner winW={winW} onSalons={onSalons} />
-      <GrowthCard onJoin={() => scroll.current?.scrollToEnd({ animated: true })} />
+      <GrowthCard onJoin={() => scroll.current?.scrollTo({ y: 0, animated: true })} />
       {error && <Text style={{ color: t.brand, margin: 20 }}>Couldn’t load: {error}</Text>}
       {DEMO && (
         <View style={{ marginHorizontal: 20, marginTop: 10, backgroundColor: t.pink, borderRadius: 12, padding: 10 }}>
